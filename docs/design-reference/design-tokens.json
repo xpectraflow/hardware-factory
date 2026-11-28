@@ -1,0 +1,92 @@
+{
+  "source": {
+    "repository": "https://github.com/xpectraflow/xpectra-website.git",
+    "commit": "6c4d085e0f17e6c9027f47288ead8aa3e44cfd1c"
+  },
+  "color": {
+    "canvas": {
+      "deepest": "#020202",
+      "primary": "#040404",
+      "secondary": "#050505",
+      "overlay": "#050608",
+      "popup": "#090A0F",
+      "object": "#0A0A0A",
+      "card": "#0C0D10",
+      "hud": "#07090E"
+    },
+    "text": {
+      "primary": "rgba(255,255,255,0.98)",
+      "secondary": "rgba(255,255,255,0.70)",
+      "body": "rgba(255,255,255,0.60)",
+      "metadata": "rgba(255,255,255,0.40)",
+      "decorative": "rgba(255,255,255,0.20)"
+    },
+    "surface": {
+      "subtle": "rgba(255,255,255,0.03)",
+      "card": "rgba(255,255,255,0.05)",
+      "hover": "rgba(255,255,255,0.10)"
+    },
+    "border": {
+      "subtle": "rgba(255,255,255,0.08)",
+      "default": "rgba(255,255,255,0.10)",
+      "strong": "rgba(255,255,255,0.20)"
+    },
+    "semantic": {
+      "active": "#38BDF8",
+      "instrument": "#06B6D4",
+      "verified": "#10B981",
+      "risk": "#F87171",
+      "warning": "#EAB308"
+    },
+    "logo": {
+      "base": "#0E0D11",
+      "blue": "#386CCE",
+      "indigo": "#3A4692",
+      "cyan": "#6FD4EE",
+      "mint": "#9DD2A9",
+      "magenta": "#B83665",
+      "coral": "#F66D6E",
+      "amber": "#FCBA5C"
+    }
+  },
+  "type": {
+    "sans": "Geist Sans",
+    "mono": "Geist Mono",
+    "labelSize": "9px-12px",
+    "bodySize": "14px-18px",
+    "sectionTitle": "32px-48px",
+    "heroTitle": "36px-72px",
+    "labelTracking": "0.15em-0.45em"
+  },
+  "radius": {
+    "base": "10px",
+    "control": "10px-12px",
+    "smallCard": "12px-16px",
+    "card": "24px",
+    "toolFrame": "32px",
+    "largePanel": "48px",
+    "pill": "9999px"
+  },
+  "grid": {
+    "container": "1280px",
+    "pagePadding": ["24px", "40px", "64px", "96px"],
+    "dotSizes": ["12px", "16px", "20px", "24px"],
+    "desktopColumns": 12
+  },
+  "motion": {
+    "fast": "150ms",
+    "control": "200ms-300ms",
+    "reveal": "500ms-800ms",
+    "heroIntro": "1000ms",
+    "theme": "700ms",
+    "marquee": "28000ms",
+    "homeCarousel": "7000ms",
+    "detailCarousel": "3000ms",
+    "hoverScale": [1.02, 1.05],
+    "mediaHoverScale": 1.05
+  },
+  "breakpoints": {
+    "mobilePerformanceCutoff": "768px",
+    "desktopNav": "768px"
+  }
+}
