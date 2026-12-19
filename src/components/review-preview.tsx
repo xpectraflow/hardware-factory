@@ -7,6 +7,7 @@ import {
   reviewExamples,
   reviewOrder,
   reviewMarkdown,
+  compareTestRuns,
   sourceReferenceId,
   type ReviewExample,
   type ReviewKind,
@@ -80,6 +81,9 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
   const records = example.records(selected);
   const titleId = useId();
   const dynamicId = useId();
+  const comparison = compact && kind === "test"
+    ? compareTestRuns(selected.id === "same" ? 10 : selected.id === "revised" ? 20 : null)
+    : null;
 
   function select(scenario: ReviewScenario) {
     setSelected(scenario);
@@ -107,21 +111,25 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
         <span className={styles.draft}>Illustrative draft</span>
       </div>
       <div className={styles.reportHeader}>
-        <div className={styles.documentPath}>{example.context} <span>/</span> {example.from} <ArrowRight size={12} aria-hidden="true" /> {example.to}</div>
+        {!compact && <div className={styles.documentPath}>{example.context} <span>/</span> {example.from} <ArrowRight size={12} aria-hidden="true" /> {example.to}</div>}
         <h3 id={titleId}>{example.reportTitle}</h3>
         <p>{example.reportSubtitle}</p>
       </div>
 
-      <ScenarioPicker scenarios={scenarios} selected={selected} onChange={select} legend={example.pickerLegend} />
+      <ScenarioPicker scenarios={scenarios} selected={selected} onChange={select} legend={compact ? "Calibration record" : example.pickerLegend} />
 
       <div className={styles.findings} aria-live="polite" aria-atomic="true" id={dynamicId}>
         <div className={`${styles.finding} ${styles[selected.tone]}`}>
-          <div className={styles.findingTop}>
+          {!compact && <div className={styles.findingTop}>
             <span className={styles.findingId}>{example.findingId}</span>
             <span className={styles.status}><span aria-hidden="true" />{selected.status}</span>
-          </div>
+          </div>}
+          {comparison && <dl className={styles.measurements}>
+            <div><dt>RUN-41</dt><dd>{comparison.baselineKpa} <small>kPa</small></dd></div>
+            <div><dt>RUN-42</dt><dd>{comparison.currentKpa ?? "Unknown"}{comparison.currentKpa !== null && <> <small>kPa</small></>}</dd></div>
+          </dl>}
           <h4>{selected.title}</h4>
-          <p>{selected.explanation}</p>
+          {!compact && <p>{selected.explanation}</p>}
           {!compact && (
             <div className={styles.nextStep}>
               <span>Proposed next step</span>
@@ -129,19 +137,17 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
               <dl><dt>Suggested owner</dt><dd>{selected.owner}</dd></dl>
             </div>
           )}
-          <div className={styles.references} aria-label="Supporting records">
-            {selected.references.map(reference => compact
-              ? <span key={reference}>{reference}</span>
-              : <a key={reference} href={`#${sourceReferenceId(example, reference)}`}>{reference}</a>)}
-          </div>
+          {!compact && <div className={styles.references} aria-label="Supporting records">
+            {selected.references.map(reference => <a key={reference} href={`#${sourceReferenceId(example, reference)}`}>{reference}</a>)}
+          </div>}
         </div>
         <div className={styles.unchanged}>
           <span className={styles.stableIcon} aria-hidden="true"><Minus size={13} /></span>
           <div>
-            <h4>{example.stableTitle}</h4>
+            {!compact && <h4>{example.stableTitle}</h4>}
             <p>{example.stableSummary}</p>
           </div>
-          <span className={styles.unchangedLabel}>Unchanged</span>
+          {!compact && <span className={styles.unchangedLabel}>Unchanged</span>}
         </div>
       </div>
 

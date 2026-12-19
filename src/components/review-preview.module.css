@@ -1,6 +1,12 @@
 .preview { width: 100%; min-width: 0; }
 .panel { border: 1px solid #36383b; border-radius: 14px; background: #111315; overflow: hidden; text-align: left; min-width: 0; }
 .compact { box-shadow: 0 24px 80px #0007, 0 0 0 6px #ffffff02; }
+.measurements { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 20px; }
+.measurements > div + div { border-left: 1px solid #34383b; padding-left: 20px; }
+.measurements dt { color: #9da6ac; font: 11px/1.4 var(--mono); }
+.measurements dd { margin: 7px 0 0; color: #f1d0bb; font: 500 clamp(22px,2.2vw,30px)/1.2 var(--mono); letter-spacing: -.04em; }
+.measurements small { font-size: 12px; letter-spacing: 0; color: #a6afb5; }
+.compact .finding h4 { margin-bottom: 0; }
 .toolbar { padding: 15px 22px; border-bottom: 1px solid #2b2e31; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #d2d5d7; font: 500 11px/1.4 var(--mono); }
 .toolbar > span:first-child { display: flex; align-items: center; gap: 9px; }
 .draft { color: #a3a9ad; font-size: 10px; letter-spacing: .025em; }

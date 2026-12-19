@@ -161,7 +161,7 @@ test("read both guides on a phone, jump to sections, copy manually and try the e
     await page.getByRole("link", { name: i ? /Try the free scorecard/ : /Read next/ }).click();
   }
   await expect(page).toHaveURL(/\/example$/);
-  await page.locator("footer").getByRole("link", { name: "Evaluation method", exact: true }).click();
+  await page.locator("footer").getByRole("link", { name: "Evaluations", exact: true }).click();
   await expect(page).toHaveURL(/\/evaluation$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Measure the complete engineering task.");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
