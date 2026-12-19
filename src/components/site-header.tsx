@@ -8,7 +8,7 @@ import { Wordmark } from "./wordmark";
 
 const links = [
   ["Workflows", "/#workflows"],
-  ["How it works", "/#how-it-works"],
+  ["Examples", "/review"],
   ["Evaluation", "/evaluation"],
   ["Company", "/about"],
   ["Guides", "/blog"],

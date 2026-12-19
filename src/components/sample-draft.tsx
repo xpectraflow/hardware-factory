@@ -29,23 +29,23 @@ export function SampleDraft() {
       <div className={`shell ${styles.layout}`}>
         <div className={styles.copy}>
           <p className="eyebrow">The output</p>
-          <h2 id="output-title" className="section-title">A draft your reviewer can sign.</h2>
+          <h2 id="output-title" className="section-title">A packet your RE can sign.</h2>
           <ul>
-            <li><Check size={16} aria-hidden="true" />Finding, next check and owner.</li>
+            <li><Check size={16} aria-hidden="true" />Finding, action item and owner.</li>
             <li><Check size={16} aria-hidden="true" />Every claim tied to a record ID.</li>
-            <li><Check size={16} aria-hidden="true" />Blank sign-off. No auto-approval.</li>
+            <li><Check size={16} aria-hidden="true" />Blank RE sign-off. Nothing approved for you.</li>
           </ul>
           <div className={styles.actions}>
             <button type="button" className="btn btn-primary" onClick={download}>
               {downloaded ? <Check size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
               {downloaded ? "Downloaded .md" : "Download sample draft"}
             </button>
-            <Link href="/review#change-review" className="btn btn-secondary">Open the ECO example <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/review#eco-impact" className="btn btn-secondary">Open the ECO example <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <span className="sr-only" role="status">{downloaded ? "Downloaded the ECO-17 sample draft as Markdown." : ""}</span>
         </div>
 
-        <figure className={styles.paper} aria-label="Sample engineering change review draft, ECO-17">
+        <figure className={styles.paper} aria-label="Sample ECO impact assessment, ECO-17">
           <div className={styles.paperTop}>
             <span>{example.markdownTitle}</span>
             <span className={styles.stamp}>Draft</span>
@@ -57,13 +57,13 @@ export function SampleDraft() {
             <p>{scenario.explanation}</p>
           </div>
           <dl className={styles.fields}>
-            <div><dt>Next check</dt><dd>{scenario.nextStep.split(". ")[0]}.</dd></div>
+            <div><dt>Action item</dt><dd>{scenario.nextStep.split(". ")[0]}.</dd></div>
             <div><dt>Owner</dt><dd>{scenario.owner}</dd></div>
             <div><dt>Records</dt><dd className={styles.refs}>{scenario.references.map(reference => <code key={reference}>{reference}</code>)}</dd></div>
             <div><dt>Unchanged</dt><dd>{example.stableTitle}: reuse candidate</dd></div>
           </dl>
-          <div className={styles.signoff} aria-label="Reviewer sign-off, blank">
-            <span>Reviewer</span><span>Decision</span><span>Date</span>
+          <div className={styles.signoff} aria-label="Responsible engineer sign-off, blank">
+            <span>RE</span><span>Decision</span><span>Date</span>
           </div>
           <figcaption>Fictional build records · public TE supplier notice PCN-26-268781</figcaption>
         </figure>

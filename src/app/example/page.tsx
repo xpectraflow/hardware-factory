@@ -28,7 +28,7 @@ export default function ExamplePage() {
       <Link href="/" className={styles.back}><ArrowLeft size={15} aria-hidden /> Back to home</Link>
       <section className={styles.hero} aria-labelledby="exercise-title">
         <div>
-          <p className={`eyebrow ${styles.kicker}`}>AI engineering evaluation · S2 sensor review</p>
+          <p className={`eyebrow ${styles.kicker}`}>Design · S2 sensor trade study</p>
           <h1 id="exercise-title">Can the line run faster?</h1>
           <p className={styles.intro}>
             Two sensors, a fictional bottling line and a 3.60 mm travel limit. Paste the

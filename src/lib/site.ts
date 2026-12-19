@@ -68,14 +68,14 @@ export function pageMetadata({ path, title, description, date }: PageInfo): Meta
 }
 
 export const home = {
-  title: "AI for hardware development, bring-up and validation",
+  title: "AI for hardware development: design, simulation, test and build",
   path: "/",
-  description: "AI review drafts for ECOs, test-run comparisons and recurring issues. Try three worked examples in ChatGPT or Claude, or request a design-partner review.",
+  description: "AI workflows for hardware teams: trade studies, FEA reviews, DVT test plans, ECO impact and MRB dispositions. Run them in the ChatGPT or Claude you already use.",
 };
 export const example = {
-  title: "AI engineering evaluation with a sensor review scorecard",
+  title: "Sensor trade study: test ChatGPT or Claude on a hardware design decision",
   path: "/example",
-  description: "Test ChatGPT or Claude on a sensor selection problem. Compare three answers against nine source records and ten checks with a free engineering scorecard.",
+  description: "A sensor trade study across systems, mechanical, electrical, firmware and sourcing. Score three AI answers against nine source records with a free ten-check scorecard.",
 };
 export const blog = {
   title: "Hardware engineering blog and AI workflow guides",
@@ -84,27 +84,27 @@ export const blog = {
 };
 
 export const review = {
-  title: "Test comparison and engineering review examples",
+  title: "FEA, DVT, ECO and NCR review examples for hardware teams",
   path: "/review",
-  description: "Three fictional hardware reviews: a test-run comparison, an ECO and an issue disposition. Change a record, copy the prompt into ChatGPT or Claude, download the draft.",
+  description: "Four fictional hardware reviews: an FEA margin check, a DVT test-coverage check, an ECO with a supplier PCN and an NCR for MRB. Change a record, copy the prompt, download the draft.",
 };
 export const evaluation = {
-  title: "Evaluating AI test reports and engineering reviews",
+  title: "How we evaluate AI hardware engineering workflows",
   path: "/evaluation",
-  description: "How Xpectra scores AI review drafts: calibration, units, revisions and engineering conclusions, plus the time to prepare, correct and review each report.",
+  description: "How Xpectra scores AI hardware workflows: revisions, units, load cases, limits and sources, plus the time to prepare, correct and review each result.",
 };
 export const about = {
   title: "About Xpectra and our hardware engineering tools",
   path: "/about",
-  description: "Meet the founder of Xpectra, see the hardware review workflows we are building and how we handle data. For US civilian commercial hardware teams.",
+  description: "Meet the founder of Xpectra, see the design, simulation, test and build workflows we are building, and how we handle data. For US civilian commercial hardware teams.",
 };
 export const privacy = {
   title: "Privacy policy",
   path: "/privacy",
-  description: "How Xpectra handles website visits, early-access requests, assistant prompts and design-partner records. The site has no accounts, uploads, cookies or tracking.",
+  description: "How Xpectra handles website visits, early-access requests and assistant prompts, and why we never accept engineering files. No accounts, uploads, cookies or tracking.",
 };
 export const terms = {
   title: "Website terms of use",
   path: "/terms",
-  description: "Terms for using the Xpectra website, worked examples, downloadable drafts and assistant prompts. The examples are illustrative and are not engineering approvals.",
+  description: "Terms for using the Xpectra website, worked examples, draft scripts, downloads and assistant prompts. The examples are illustrative and are not engineering approvals.",
 };

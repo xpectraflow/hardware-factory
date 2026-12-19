@@ -58,6 +58,7 @@ Expand into supplier handoffs and verification preparation only after the same c
 
 **Research files**
 
+- [Website strategy](15-website-strategy.md): the current messaging brief. The site covers design, simulation, test and build in hardware terms, drops the test-run framing inherited from the old telemetry product, and keeps customer engineering files out of Xpectra.
 - [Ideal customer profile](14-ideal-customer-profile.md): buyers and reviewers, commercial examples including SendCutSend, space-company workflow references, locations, LinkedIn and community channels, proposed Google/ChatGPT wording and qualification experiments.
 - [Hardware language and landing-page changes](13-hardware-language.md), supported by [practitioner blogs](13a-hardware-practitioner-blogs.md), [hardware newsletters](13b-hardware-newsletters.md) and [engineering questions](13c-hardware-questions.md). This later copy pass broadens the headline to hardware development and names bring-up, component-change and validation work. It adds no customer or capability claims.
 - [Reddit engineering discussions](01-reddit-engineers.md) and [purchasing and engineering-change discussions](01b-purchasing-and-change.md).

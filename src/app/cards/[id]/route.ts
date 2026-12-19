@@ -8,8 +8,8 @@ import { Card } from "./card";
 const cards = [
   { id: "home", title: home.title, label: "Hardware Factory" },
   { id: "blog", title: blog.title, label: "Engineering guides" },
-  { id: "example", title: example.title, label: "S2 sensor review" },
-  { id: "review", title: review.title, label: "Interactive product examples" },
+  { id: "example", title: example.title, label: "Design trade study" },
+  { id: "review", title: review.title, label: "Worked examples" },
   { id: "evaluation", title: evaluation.title, label: "Evaluation method" },
   { id: "about", title: about.title, label: "Company and team" },
   { id: "privacy", title: privacy.title, label: "Legal" },

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronDown, CircuitBoard, FileDiff, ListChecks, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Box, ChevronDown, ClipboardCheck, Factory, Mail, PencilRuler } from "lucide-react";
 import { StructuredData, breadcrumbs } from "@/components/structured-data";
 import { absolute, founder, organization, pageMetadata, website, about as page } from "@/lib/site";
 import styles from "./page.module.css";
@@ -8,9 +8,10 @@ import styles from "./page.module.css";
 export const metadata = pageMetadata(page);
 
 const workflows = [
-  { Icon: FileDiff, title: "Engineering changes", description: "Changed parts, applicable test evidence and retest scope." },
-  { Icon: ListChecks, title: "Test and verification", description: "Run comparisons, test conditions and acceptance criteria." },
-  { Icon: CircuitBoard, title: "Board bring-up", description: "Reproduction steps, board revisions and open checks." },
+  { Icon: PencilRuler, title: "Design", description: "Trade studies, design review packets, drawing, BOM and schematic checks." },
+  { Icon: Box, title: "Simulate", description: "FEA and thermal setup, margin tables, tolerance stack-ups." },
+  { Icon: ClipboardCheck, title: "Test", description: "DVP&R, test procedures, pytest and HIL scripts, test reports." },
+  { Icon: Factory, title: "Build", description: "ECO impact, supplier PCNs, NCR dispositions for MRB." },
 ];
 
 export default function AboutPage() {
@@ -26,14 +27,14 @@ export default function AboutPage() {
         <header className={styles.hero}>
           <div>
             <p className="eyebrow">About Xpectra</p>
-            <h1>The review before the build.</h1>
-            <p className={styles.lead}>We turn the reviews hardware teams repeat into drafts an engineer can check and sign.</p>
+            <h1>AI for every stage of the build.</h1>
+            <p className={styles.lead}>We build AI workflows for design, simulation, test and build. Your engineers run them in the assistant they already use.</p>
           </div>
           <dl className={styles.companyFacts}>
             <div><dt>Company</dt><dd>Spandra Labs Private Limited<small>Xpectra is our product. Based in India.</small></dd></div>
             <div><dt>Building for</dt><dd>US civilian commercial hardware teams</dd></div>
             <div><dt>Calls</dt><dd>US Eastern and Pacific hours</dd></div>
-            <div><dt>Stage</dt><dd><span className={styles.dot} aria-hidden="true" />Product preview · design partners open</dd></div>
+            <div><dt>Stage</dt><dd><span className={styles.dot} aria-hidden="true" />Product preview · early access open</dd></div>
           </dl>
         </header>
 
@@ -71,7 +72,7 @@ export default function AboutPage() {
             ))}
           </div>
           <div className={styles.available}>
-            <div><span>Try it now</span><h3>3 worked examples.</h3><p>Run them in ChatGPT or Claude. Download the drafts.</p></div>
+            <div><span>Try it now</span><h3>5 worked examples.</h3><p>Trade study, FEA, DVT, ECO and NCR. Run them in ChatGPT or Claude.</p></div>
             <div className={styles.exampleLinks}>
               <Link href="/review" className="btn btn-primary">Try the examples <ArrowRight size={16} aria-hidden="true" /></Link>
               <Link href="/evaluation">Evaluation method <ArrowRight size={14} aria-hidden="true" /></Link>
@@ -82,21 +83,21 @@ export default function AboutPage() {
         <section id="data-handling" className={`${styles.section} ${styles.dataSection}`} aria-labelledby="data-title">
           <div className={styles.sectionIntro}>
             <h2 id="data-title">Data handling.</h2>
-            <p>Examples run in your browser. No uploads, accounts or tracking.</p>
+            <p>Examples run in your browser. Your engineering files never come to us.</p>
           </div>
           <details className={`${styles.dataDetails} disclosure`}>
             <summary>Data and contact details <ChevronDown size={16} aria-hidden="true" /></summary>
             <dl>
               <div><dt>Example downloads</dt><dd>Generated in your browser from fictional records and one linked public supplier notice.</dd></div>
               <div><dt>Assistant prompts</dt><dd>If you paste a prompt into ChatGPT or Claude, that provider processes it under your account settings.</dd></div>
-              <div><dt>Design partners</dt><dd>Records are exchanged under NDA and used only to prepare your review.</dd></div>
+              <div><dt>Your engineering files</dt><dd>Never send them to us. Workflows run in your own approved assistant, on your account.</dd></div>
               <div><dt>Early-access requests</dt><dd>You send them from your own email. We use them only to reply. <Link href="/privacy">Privacy policy</Link></dd></div>
             </dl>
           </details>
         </section>
 
         <section className={styles.contact} aria-labelledby="contact-title">
-          <div><p className="eyebrow">Talk engineering</p><h2 id="contact-title">What’s blocking your next build?</h2><p>Tell us the review you repeat. We reply within one business day.</p></div>
+          <div><p className="eyebrow">Talk to us</p><h2 id="contact-title">Which job does your team repeat?</h2><p>Tell us the job and your assistant. No engineering details. We reply within one business day.</p></div>
           <div className={styles.contactActions}>
             <Link className="btn btn-primary" href="/#access">Request early access <ArrowRight size={16} aria-hidden="true" /></Link>
             <a href="mailto:arush@xpectraflow.com?subject=Xpectra">arush@xpectraflow.com <ArrowUpRight size={14} aria-hidden="true" /></a>

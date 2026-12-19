@@ -8,34 +8,36 @@ import styles from "./early-access.module.css";
 
 export const contactEmail = "arush@xpectraflow.com";
 
-const reviews = [
-  "Engineering change (ECO) review",
-  "Test-run comparison",
-  "Recurring issue disposition",
-  "Bring-up handoff",
-  "Verification plan",
+const jobs = [
+  "Design review or trade study",
+  "Drawing and BOM check",
+  "FEA or simulation review",
+  "Test plan or DVP&R",
+  "ECO or PCN impact",
+  "NCR or MRB disposition",
   "Something else",
 ];
+const assistants = ["ChatGPT", "Claude", "Microsoft Copilot", "Not approved yet"];
 const frequencies = ["Weekly", "A few times a month", "Every build", "Not sure"];
 
-type Request = { name: string; email: string; company: string; role: string; review: string; frequency: string; notes: string };
+type Request = { name: string; email: string; company: string; role: string; job: string; assistant: string; frequency: string };
 
 export function composeRequest(request: Request) {
-  const subject = `Early access: ${request.review} — ${request.company}`;
+  const subject = `Early access: ${request.job} — ${request.company}`;
   const body = [
     "Hi Arush,",
     "",
-    "We'd like a design-partner slot.",
+    "We'd like early access.",
     "",
     `Name: ${request.name}`,
     `Work email: ${request.email}`,
     `Company: ${request.company}`,
     `Role: ${request.role}`,
-    `Review we repeat: ${request.review}`,
+    `Job we repeat: ${request.job}`,
+    `Assistant: ${request.assistant || "Not specified"}`,
     `How often: ${request.frequency || "Not specified"}`,
-    `Notes: ${request.notes.trim() || "—"}`,
     "",
-    "No files attached. We'll agree an NDA before sharing any records.",
+    "No engineering files or project details included.",
   ].join("\n");
   const q = (value: string) => encodeURIComponent(value);
   return {
@@ -58,7 +60,7 @@ export function EarlyAccess() {
     const data = new FormData(event.currentTarget);
     if (data.get("website")) return; // Honeypot left empty by people.
     const value = (key: string) => String(data.get(key) ?? "").trim();
-    setRequest({ name: value("name"), email: value("email"), company: value("company"), role: value("role"), review: value("review"), frequency: value("frequency"), notes: value("notes") });
+    setRequest({ name: value("name"), email: value("email"), company: value("company"), role: value("role"), job: value("job"), assistant: value("assistant"), frequency: value("frequency") });
     requestAnimationFrame(() => readyHeading.current?.focus());
   }
 
@@ -67,31 +69,34 @@ export function EarlyAccess() {
   return (
     <div className={styles.panel}>
       <form ref={form} className={styles.form} onSubmit={submit} hidden={!!request} aria-labelledby="early-access-form-title">
-        <h3 id="early-access-form-title">Request a design-partner slot</h3>
+        <h3 id="early-access-form-title">Request early access</h3>
         <div className={styles.grid}>
           <label>Name<input name="name" autoComplete="name" required maxLength={80} /></label>
           <label>Work email<input name="email" type="email" autoComplete="email" required maxLength={120} /></label>
           <label>Company<input name="company" autoComplete="organization" required maxLength={80} /></label>
           <label>Role<input name="role" autoComplete="organization-title" required maxLength={80} placeholder="Sustaining engineer" /></label>
-          <label>Review you repeat
-            <select name="review" required defaultValue="">
+          <label>Job you repeat
+            <select name="job" required defaultValue="">
               <option value="" disabled>Choose one</option>
-              {reviews.map(item => <option key={item}>{item}</option>)}
+              {jobs.map(item => <option key={item}>{item}</option>)}
             </select>
           </label>
-          <label>How often <span>Optional</span>
+          <label>Assistant <span>Optional</span>
+            <select name="assistant" defaultValue="">
+              <option value="">Choose one</option>
+              {assistants.map(item => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className={styles.wide}>How often <span>Optional</span>
             <select name="frequency" defaultValue="">
               <option value="">Choose one</option>
               {frequencies.map(item => <option key={item}>{item}</option>)}
             </select>
           </label>
-          <label className={styles.wide}>What slows it down? <span>Optional</span>
-            <textarea name="notes" rows={3} maxLength={600} placeholder="Finding the right rev, re-running scripts, chasing the reviewer… No technical data here." />
-          </label>
           <label className={styles.trap} aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
         <button type="submit" className="btn btn-primary">Continue to email <ArrowRight size={16} aria-hidden="true" /></button>
-        <p className={styles.fine}>You send it from your own email. Nothing leaves this page before that. <Link href="/privacy">Privacy</Link></p>
+        <p className={styles.fine}>US civilian commercial teams only. Don’t include engineering details. You send it from your own email; nothing leaves this page before that. <Link href="/privacy">Privacy</Link></p>
       </form>
 
       {email && (
