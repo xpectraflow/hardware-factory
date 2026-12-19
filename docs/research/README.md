@@ -17,6 +17,7 @@ The company ambition remains broad. Hardware teams should be able to use AI acro
 | Companies founded by SpaceX alumni | 303 distinct candidate businesses, with founder evidence and a website review row for each | Includes internships, historical businesses, funds and uncertain attributions. This is a broad documented search, with no claim to capture every company. |
 | Website evidence within that inventory | 237 readable pages and 13 indexed official pages, plus 15 metadata-only, 11 changed, 9 limited and 18 unavailable entries | Product evidence and founder evidence have separate sources. A website description does not establish performance, traction or sales eligibility. |
 | Competition and buyer alternatives | Eight detailed substitutes, supplemented by the earlier 15-startup study and the alumni software inventory | Advertised functionality and terms were examined. No competitive products were purchased or benchmarked. |
+| Dedicated ideal customer profile | Ten commercial/adjacent account examples, ten space-company workflow references, roles, qualification, geography, channels and search-intent hypotheses | Public sources show engineering work, not purchase intent. Space companies are workflow references; private search and assistant histories were not accessed. |
 
 The 303-company inventory is useful for understanding engineering products and company-building patterns. It is unsuitable as a ready-made US prospect list. Many entries fail the proposed geography, end-use, company type or buying-process criteria.
 
@@ -37,7 +38,7 @@ The customer still gathers the records, enables a permitted package and checks t
 
 **Who should buy**
 
-Start with US appliance, beverage-equipment, connected-home and ordinary commercial-equipment companies with shipping products, multiple variants and roughly 8–60 engineers. A sustaining engineer or product-integrity lead uses the workflow. The director of hardware or engineering pays. Qualify by repeated work and permission to use the supported assistant, with at least four relevant tasks per month and a second task already expected.
+The [dedicated ICP document](14-ideal-customer-profile.md) is the current prospecting reference. Start by investigating US appliance, beverage-equipment and connected-product teams with shipping products and recurring engineering reviews. Test an engineer/reviewer/engineering-leader buying group. The earlier 8–60-engineer band and four-tasks-per-month threshold are provisional filters, not validated characteristics. Existing records, permitted tools, a named reviewer and a standard remote purchase matter more than company size.
 
 The [buyer plan](07-buyers-and-proof.md) defines the first-account exclusions, India-to-US operating approach and purchase test. These are proposed business choices intended to keep the sales process manageable. Export eligibility still depends on the actual transaction and activity. SpaceX alumni status supplies research context and conveys no customer endorsement or clearance.
 
@@ -57,6 +58,7 @@ Expand into supplier handoffs and verification preparation only after the same c
 
 **Research files**
 
+- [Ideal customer profile](14-ideal-customer-profile.md): buyers and reviewers, commercial examples including SendCutSend, space-company workflow references, locations, LinkedIn and community channels, proposed Google/ChatGPT wording and qualification experiments.
 - [Hardware language and landing-page changes](13-hardware-language.md), supported by [practitioner blogs](13a-hardware-practitioner-blogs.md), [hardware newsletters](13b-hardware-newsletters.md) and [engineering questions](13c-hardware-questions.md). This later copy pass broadens the headline to hardware development and names bring-up, component-change and validation work. It adds no customer or capability claims.
 - [Reddit engineering discussions](01-reddit-engineers.md) and [purchasing and engineering-change discussions](01b-purchasing-and-change.md).
 - [Engineer writing, interviews and YouTube evidence](02-engineer-writing-and-video.md).
@@ -64,4 +66,4 @@ Expand into supplier handoffs and verification preparation only after the same c
 - [Competitive challenge](05-competitive-challenge.md), [worked proof cases](06-proof-cases.md) and [buyers, pricing and claim substantiation](07-buyers-and-proof.md).
 - [Product, delivery and expansion strategy](08-product-strategy.md) and [website and credibility plan](09-website-and-credibility.md).
 
-**How to read this folder.** Source observations, our interpretations and proposed experiments are identified separately. Original pages can change. The resumed audit checked counts and selected original sources, with access limits recorded in the relevant files. The main recommendation here and in file 08 supersedes the earlier prompt-led launch plan and the interrupted offline-only proposal. Earlier folders remain available as historical research. Subsequent implementation and copy passes are documented in files 10–13; this strategy document does not establish customer use, completed benchmarks or paid validation.
+**How to read this folder.** Source observations, our interpretations and proposed experiments are identified separately. Original pages can change. The resumed audit checked counts and selected original sources, with access limits recorded in the relevant files. The main recommendation here and in file 08 supersedes the earlier prompt-led launch plan and the interrupted offline-only proposal. Earlier folders remain available as historical research. Later language research is in files 12–13 and the consolidated ICP is in file 14; this strategy document does not establish customer use, completed benchmarks or paid validation.

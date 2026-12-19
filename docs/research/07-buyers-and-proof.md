@@ -2,6 +2,8 @@
 
 19 December 2026 · [Decision memo](README.md) · [Example review and evaluation](06-proof-cases.md) · [Purchase evidence](01b-purchasing-and-change.md)
 
+**Current prospecting reference:** [14 — Ideal customer profile](14-ideal-customer-profile.md) consolidates customer roles, commercial account examples, work locations, discovery channels and search-intent hypotheses. The headcount, task-frequency and pricing figures below remain experiments. Earlier repository-based credibility suggestions are historical; the current website presents the hardware-development pivot.
+
 ## How many companies has Xpectra helped?
 
 **Unknown from the available records. Leave the number off the website.** Zero verified outcomes in the material reviewed is different from evidence that the company has helped zero organizations.
