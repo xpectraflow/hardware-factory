@@ -12,9 +12,9 @@ import styles from "./home.module.css";
 export const metadata = pageMetadata(home);
 
 const steps = [
-  { Icon: FileStack, title: "Record the build", body: "Unit, hardware revision, firmware, fixture and calibration." },
-  { Icon: ListChecks, title: "Check the change", body: "Compare BOM revisions, supplier notices and acceptance limits." },
-  { Icon: FileOutput, title: "Review next steps", body: "Results, open issues and retest questions. Your engineer decides." },
+  { Icon: FileStack, title: "Capture the configuration", body: "Unit, hardware revision, firmware build, fixture and calibration." },
+  { Icon: ListChecks, title: "Check the change", body: "Compare BOM revisions, supplier notices and acceptance criteria." },
+  { Icon: FileOutput, title: "Prepare the handoff", body: "Test evidence, open issues and retest scope. Your engineer decides." },
 ];
 
 export default function Home() {
@@ -30,7 +30,7 @@ export default function Home() {
           <div className={styles.copy}>
             <p className={`eyebrow ${styles.product}`}><span aria-hidden="true" />Hardware Factory <span className={styles.previewLabel}>Product preview</span></p>
             <h1 id="hero-title">AI for hardware<br />development<span>.</span></h1>
-            <p className={styles.description}>We’re building AI tools for bring-up, BOM changes and validation.</p>
+            <p className={styles.description}>We’re building AI tools for bring-up, engineering changes and validation.</p>
             <div className={styles.actions}>
               <Link href="/review#test-comparison" className="btn btn-primary">Try an example <ArrowRight size={17} aria-hidden /></Link>
               <a href="#workflows" className="btn btn-secondary">See the workflows <ArrowDown size={16} aria-hidden /></a>

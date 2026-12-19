@@ -18,13 +18,12 @@ async function enableClipboard(page: Page, browserName: string) {
 
 test("the homepage preview checks calibration and preserves the test setup", async ({ page }) => {
   await page.goto("/");
-  const preview = page.getByRole("article", { name: "What changed between these runs?" });
+  const preview = page.getByRole("article", { name: "Compare test runs", exact: true });
   await expect(preview.getByRole("radio")).toHaveCount(3);
-  const stable = "PS-17 · HW C · FW 1.3 · FX-2. Same load and sampling window.";
   for (const [scenario, finding, reading] of [
-    ["Calibration missing", "RUN-42 pressure remains unresolved.", "Unknown"],
-    ["Same calibration", "Pressure change is +2 kPa (+10%).", "22 kPa"],
-    ["Revised calibration", "Pressure change is +24 kPa (+120%).", "44 kPa"],
+    ["Calibration missing", "Calibration needed", "Unknown"],
+    ["Same calibration", "+2 kPa +10%", "22 kPa"],
+    ["Revised calibration", "+24 kPa +120%", "44 kPa"],
   ]) {
     const choice = preview.getByRole("radio", { name: scenario, exact: true });
     await choice.press("Space");
@@ -32,17 +31,23 @@ test("the homepage preview checks calibration and preserves the test setup", asy
     await expect(preview.getByRole("heading", { name: finding, exact: true })).toBeVisible();
     await expect(preview.getByRole("definition").first()).toHaveText("20 kPa");
     await expect(preview.getByRole("definition").nth(1)).toHaveText(reading);
-    await expect(preview.getByText(stable, { exact: true })).toBeVisible();
+    for (const setup of ["PS-17", "HW C", "FW 1.3", "FX-2", "Same test conditions"]) {
+      await expect(preview.getByText(setup, { exact: true })).toBeVisible();
+    }
     await expect(preview).toContainText("Test-owner review pending");
   }
+  await expect(preview.getByText("Calibration changed: 10 → 20 kPa/V.", { exact: true })).toBeVisible();
   await preview.getByRole("radio", { name: "Revised calibration", exact: true }).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(preview.getByRole("radio", { name: "Same calibration", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "Pressure change is +2 kPa (+10%).", exact: true })).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "+2 kPa +10%", exact: true })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(preview.getByRole("radio", { name: "Calibration missing", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "RUN-42 pressure remains unresolved.", exact: true })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Inspect the records" })).toHaveAttribute("href", "/review#test-comparison");
+  await expect(preview.getByRole("heading", { name: "Calibration needed", exact: true })).toBeVisible();
+  await expect(preview.getByRole("definition").nth(1)).toHaveText("Unknown");
+  await expect(preview).not.toContainText("+10%");
+  await expect(preview).not.toContainText("+120%");
+  await expect(preview.getByRole("link", { name: "Inspect records" })).toHaveAttribute("href", "/review#test-comparison");
   await expect(page.getByText("Predefined example · No live model run", { exact: true })).toBeVisible();
 });
 
@@ -65,7 +70,7 @@ test("workflow selection shows the records, draft and human decision for each jo
   await expect(workflows).toContainText("RCV-17 · line 3");
   await expect(workflows.locator("details")).not.toHaveAttribute("open");
   await workflows.getByText("Scope notes", { exact: true }).press("Enter");
-  await expect(workflows.getByText("The unrelated display simulation remains a reuse candidate.", { exact: true })).toBeVisible();
+  await expect(workflows.getByText("T8: simulation evidence remains a reuse candidate.", { exact: true })).toBeVisible();
   await expect(workflows.getByRole("link", { name: "Inspect the change review" })).toHaveAttribute("href", "/review#change-review");
   await expect(workflows).toContainText("Planned workflows");
   await expect(workflows.getByRole("button", { name: /copy/i })).toHaveCount(0);

@@ -51,3 +51,19 @@ The current implementation has three interactive examples and nine predefined sc
 Bring-up assistance, supplied-file processing and team delivery remain planned. No customer counts, measured savings, autonomous diagnosis, instrument control, supported file formats, complete change-impact coverage or automatic engineering approvals are claimed. Earlier public software repositories remain evidence of prior work, not proof of the new product's performance.
 
 The two existing engineering blog articles remain; this copy pass adds no new marketing posts. Homepage metadata, the company introduction, footer and `llms.txt` use the same scope and product-stage distinctions.
+
+## Concise review interface and alumni terminology
+
+The next copy pass applies the existing [engineer writing and video research](02-engineer-writing-and-video.md) to the landing page and `/review`. These are editorial paraphrases, not quotations or endorsements.
+
+| Website wording | Existing research basis |
+| --- | --- |
+| Capture the configuration; hardware revision; firmware build | B1, B3 and P3: changes, tested configurations and approved baselines |
+| Test evidence; retest scope; mechanical reviewer | B1–B3: applicability, review and distinct levels of verification |
+| Issue disposition; applicable specification; quality reviewer | Y1 and the recurring-issue experiment; no provisional time-saving figure is used |
+| Reproduction steps; verification test plans; acceptance criteria | B2 and W4, plus the practitioner source-to-copy map above |
+| Prepare the handoff; next check; responsible role | Y3: concise decisions, blockers, owners and evidence |
+
+The comparison card shows baseline and comparison readings with their calibration mappings. Missing calibration remains unknown; the predefined alternatives calculate 22 kPa and 44 kPa. The revised mapping stays visible alongside its delta. No waveform, pass/fail or physical diagnosis is invented.
+
+The review page presents the finding, one next check and the responsible role. Full reasoning and source records remain available through separate disclosures and in unchanged Markdown downloads. Direct source links open the relevant disclosure. This reduces the initial reading burden while preserving inspectable evidence.

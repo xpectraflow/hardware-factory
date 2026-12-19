@@ -80,6 +80,10 @@ test("full review downloads reflect all six scenarios and preserve open human de
   for (const group of groups) {
     const section = page.locator(group.section);
     await expect(section.getByRole("radio")).toHaveCount(3);
+    const sources = section.locator("details").filter({ has: page.locator("summary", { hasText: "Source records" }) });
+    await expect(sources).not.toHaveAttribute("open");
+    await sources.locator("summary").press("Enter");
+    await expect(sources).toHaveAttribute("open", "");
     await expect(section.getByRole("complementary").locator("ol > li")).toHaveCount(group.records);
     for (const [label, id, finding, fact] of group.cases) {
       await section.getByRole("radio", { name: label, exact: true }).press("Space");

@@ -1,47 +1,59 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Download, FileText, Minus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Download, FileText, Gauge, Minus } from "lucide-react";
 import {
-  reviewExamples,
-  reviewOrder,
-  reviewMarkdown,
-  compareTestRuns,
-  sourceReferenceId,
-  type ReviewExample,
-  type ReviewKind,
-  type ReviewRecord,
-  type ReviewScenario,
+  reviewExamples, reviewOrder, reviewMarkdown, compareTestRuns, sourceReferenceId,
+  type ReviewExample, type ReviewKind, type ReviewRecord, type ReviewScenario,
 } from "@/lib/review-examples";
 import styles from "./review-preview.module.css";
 
-function ScenarioPicker({
-  scenarios,
-  selected,
-  onChange,
-  legend,
-}: {
+const presentation = {
+  test: {
+    heading: "Compare test runs.", description: "Change the calibration. Check the result.",
+    actions: {
+      missing: "Confirm the calibration assigned to RUN-42.",
+      same: "Review the pressure delta against the test objectives.",
+      revised: "Review the delta with both calibration records.",
+    },
+  },
+  change: {
+    heading: "Review an ECO.", description: "Does the previous test cover this build?",
+    actions: {
+      unknown: "Confirm the received lot and housing revision.",
+      original: "Review the matched configuration for T3 reuse.",
+      changed: "Review equivalence evidence or scope a seating test.",
+    },
+  },
+  issue: {
+    heading: "Review the disposition.", description: "Same symptom. Check the applicable limit.",
+    actions: {
+      revised: "Review ISSUE-58 against the current 1.0 mm limit.",
+      original: "Record a new disposition for ISSUE-58.",
+      unknown: "Obtain the applicable cosmetic specification.",
+    },
+  },
+};
+
+function ScenarioPicker({ scenarios, selected, onChange, legend, shortLabels = false }: {
   scenarios: ReviewScenario[];
   selected: ReviewScenario;
   onChange: (scenario: ReviewScenario) => void;
   legend: string;
+  shortLabels?: boolean;
 }) {
   const group = useId();
+  const labels: Record<string, string> = { missing: "Missing", same: "Same", revised: "Revised" };
   return (
     <fieldset className={styles.scenarioPicker}>
       <legend>{legend}</legend>
       <div className={styles.choices}>
         {scenarios.map(scenario => (
           <label key={scenario.id} className={selected.id === scenario.id ? styles.selectedChoice : undefined}>
-            <input
-              type="radio"
-              name={group}
-              value={scenario.id}
-              checked={selected.id === scenario.id}
-              onChange={() => onChange(scenario)}
-            />
-            <span>{scenario.label}</span>
+            <input type="radio" name={group} value={scenario.id} aria-label={scenario.label}
+              checked={selected.id === scenario.id} onChange={() => onChange(scenario)} />
+            <span>{shortLabels ? labels[scenario.id] : scenario.label}</span>
           </label>
         ))}
       </div>
@@ -50,40 +62,92 @@ function ScenarioPicker({
 }
 
 function Records({ records, example }: { records: ReviewRecord[]; example: ReviewExample }) {
+  const disclosure = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function revealHash() {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (!target || !disclosure.current?.contains(target)) return;
+      disclosure.current.open = true;
+      requestAnimationFrame(() => target.scrollIntoView({ block: "center" }));
+    }
+    revealHash();
+    window.addEventListener("hashchange", revealHash);
+    return () => window.removeEventListener("hashchange", revealHash);
+  }, []);
+
   return (
-    <aside className={styles.records} aria-label={example.sourcesLabel}>
-      <div className={styles.recordsHeading}>
-        <h3>Supplied records</h3>
-        <span>{records.length} records</span>
-      </div>
-      <ol>
-        {records.map(record => (
-          <li key={record.id} id={`${example.kind}-${record.id.toLowerCase()}`}>
-            <div className={styles.recordTop}>
-              <span>{record.id}</span>
-              <small>{record.public ? "Public source" : "Fictional"}</small>
-            </div>
-            <h4>{record.label}</h4>
-            <p>{record.body}</p>
-            {record.href && <a href={record.href} target="_blank" rel="noopener noreferrer">Open supplier notice <ArrowUpRight size={13} aria-hidden="true" /></a>}
-          </li>
-        ))}
-      </ol>
-    </aside>
+    <details className={styles.sourceDisclosure} ref={disclosure}>
+      <summary><FileText size={15} aria-hidden="true" /><span>Source records</span><small>{records.length}</small><ChevronDown size={15} aria-hidden="true" /></summary>
+      <aside className={styles.records} aria-label={example.sourcesLabel}>
+        <ol>
+          {records.map(record => (
+            <li key={record.id} id={`${example.kind}-${record.id.toLowerCase()}`} tabIndex={-1}>
+              <div className={styles.recordTop}><span>{record.id}</span><small>{record.public ? "Public source" : "Fictional"}</small></div>
+              <h4>{record.label}</h4>
+              <p>{record.body}</p>
+              {record.href && <a href={record.href} target="_blank" rel="noopener noreferrer">Open supplier notice <ArrowUpRight size={13} aria-hidden="true" /></a>}
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </details>
   );
+}
+
+function TestReadings({ selected }: { selected: ReviewScenario }) {
+  const calibration = selected.id === "same" ? 10 : selected.id === "revised" ? 20 : null;
+  const comparison = compareTestRuns(calibration);
+  return (
+    <div className={styles.testResult} aria-live="polite" aria-atomic="true">
+      <div className={styles.measurements}>
+        <div className={styles.baseline}>
+          <dl>
+            <dt><span>RUN-41</span><small>Baseline</small></dt>
+            <dd>{comparison.baselineKpa} <small>kPa</small></dd>
+          </dl>
+          <p>2.0 V <span>× 10 kPa/V</span></p>
+          <span className={styles.calibration}>CAL-A</span>
+        </div>
+        <div className={styles.current}>
+          <dl>
+            <dt><span>RUN-42</span><small>Comparison</small></dt>
+            <dd className={comparison.currentKpa === null ? styles.unknown : undefined}>
+              {comparison.currentKpa ?? "Unknown"}{comparison.currentKpa !== null && <> <small>kPa</small></>}
+            </dd>
+          </dl>
+          <p>2.2 V <span>{calibration === null ? "× unknown" : `× ${calibration} kPa/V`}</span></p>
+          <span className={styles.calibration}>{calibration === null ? "Calibration missing" : selected.id === "same" ? "CAL-A" : "CAL-B"}</span>
+        </div>
+      </div>
+      <div className={styles.delta}>
+        <span className={styles.deltaIcon} aria-hidden="true">{comparison.deltaKpa === null ? "?" : "Δ"}</span>
+        <div>
+          <h4>{comparison.deltaKpa === null ? "Calibration needed" : <>+{comparison.deltaKpa} kPa <span>+{comparison.percentChange}%</span></>}</h4>
+          <p>{calibration === null ? "RUN-42 pressure is unresolved." : selected.id === "same" ? "Same calibration. Pressure delta calculated." : "Calibration changed: 10 → 20 kPa/V."}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function revealRecord(id: string) {
+  const target = document.getElementById(id);
+  const details = target?.closest("details");
+  if (details) details.open = true;
+  requestAnimationFrame(() => {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
+  });
 }
 
 function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: ReviewKind }) {
   const example = reviewExamples[kind];
-  const scenarios = example.scenarios;
-  const [selected, setSelected] = useState(scenarios[0]);
+  const [selected, setSelected] = useState(example.scenarios[0]);
   const [downloaded, setDownloaded] = useState(false);
-  const records = example.records(selected);
   const titleId = useId();
-  const dynamicId = useId();
-  const comparison = compact && kind === "test"
-    ? compareTestRuns(selected.id === "same" ? 10 : selected.id === "revised" ? 20 : null)
-    : null;
+  const records = example.records(selected);
+  const copy = presentation[kind];
+  const nextAction = (copy.actions as Record<string, string>)[selected.id];
 
   function select(scenario: ReviewScenario) {
     setSelected(scenario);
@@ -92,8 +156,7 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
 
   function download() {
     const content = reviewMarkdown(kind, selected);
-    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = `xpectra-${example.downloadPrefix}-${selected.id}.md`;
@@ -105,89 +168,68 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
   }
 
   const report = (
-    <article className={`${styles.panel} ${compact ? styles.compact : styles.fullPanel}`} aria-labelledby={titleId}>
+    <article className={`${styles.panel} ${compact ? styles.compact : ""}`} aria-labelledby={titleId}>
       <div className={styles.toolbar}>
-        <span><FileText size={15} aria-hidden="true" /> {example.documentId}</span>
-        <span className={styles.draft}>Illustrative draft</span>
+        <span>{kind === "test" ? <Gauge size={15} aria-hidden="true" /> : <FileText size={15} aria-hidden="true" />}{kind === "test" ? "P1 / PRESSURE" : example.documentId}</span>
+        <span className={styles.draft}>Example</span>
       </div>
-      <div className={styles.reportHeader}>
-        {!compact && <div className={styles.documentPath}>{example.context} <span>/</span> {example.from} <ArrowRight size={12} aria-hidden="true" /> {example.to}</div>}
-        <h3 id={titleId}>{example.reportTitle}</h3>
-        <p>{example.reportSubtitle}</p>
-      </div>
-
-      <ScenarioPicker scenarios={scenarios} selected={selected} onChange={select} legend={compact ? "Calibration record" : example.pickerLegend} />
-
-      <div className={styles.findings} aria-live="polite" aria-atomic="true" id={dynamicId}>
-        <div className={`${styles.finding} ${styles[selected.tone]}`}>
-          {!compact && <div className={styles.findingTop}>
-            <span className={styles.findingId}>{example.findingId}</span>
-            <span className={styles.status}><span aria-hidden="true" />{selected.status}</span>
-          </div>}
-          {comparison && <dl className={styles.measurements}>
-            <div><dt>RUN-41</dt><dd>{comparison.baselineKpa} <small>kPa</small></dd></div>
-            <div><dt>RUN-42</dt><dd>{comparison.currentKpa ?? "Unknown"}{comparison.currentKpa !== null && <> <small>kPa</small></>}</dd></div>
-          </dl>}
+      <header className={styles.reportHeader}>
+        <h3 id={titleId}>{kind === "test" ? "Compare test runs" : example.reportTitle}</h3>
+        {kind !== "test" && <p>{example.reportSubtitle}</p>}
+      </header>
+      <ScenarioPicker scenarios={example.scenarios} selected={selected} onChange={select}
+        legend={kind === "test" ? "RUN-42 calibration" : kind === "change" ? "Received housing" : "Applicable specification"} shortLabels={kind === "test"} />
+      {kind === "test" ? <TestReadings selected={selected} /> : (
+        <div className={`${styles.finding} ${styles[selected.tone]}`} aria-live="polite" aria-atomic="true">
+          <div className={styles.findingTop}><span>{example.findingId}</span><span className={styles.status}>{selected.status}</span></div>
           <h4>{selected.title}</h4>
-          {!compact && <p>{selected.explanation}</p>}
-          {!compact && (
-            <div className={styles.nextStep}>
-              <span>Proposed next step</span>
-              <p>{selected.nextStep}</p>
-              <dl><dt>Suggested owner</dt><dd>{selected.owner}</dd></dl>
-            </div>
-          )}
-          {!compact && <div className={styles.references} aria-label="Supporting records">
-            {selected.references.map(reference => <a key={reference} href={`#${sourceReferenceId(example, reference)}`}>{reference}</a>)}
-          </div>}
         </div>
-        <div className={styles.unchanged}>
-          <span className={styles.stableIcon} aria-hidden="true"><Minus size={13} /></span>
-          <div>
-            {!compact && <h4>{example.stableTitle}</h4>}
-            <p>{example.stableSummary}</p>
+      )}
+      {!compact && <div className={styles.nextStep}>
+        <span>Next check</span><p>{nextAction}</p><small>{selected.owner}</small>
+      </div>}
+      <div className={styles.unchanged}>
+        <Minus size={13} aria-hidden="true" />
+        {kind === "test" ? <p><span>PS-17</span><span>HW C</span><span>FW 1.3</span><span>FX-2</span><span>Same test conditions</span></p> : <p><strong>{example.stableTitle}</strong> <span>{example.stableSummary}</span></p>}
+      </div>
+      {!compact && <details className={styles.reviewDetails}>
+        <summary>Review details <ChevronDown size={15} aria-hidden="true" /></summary>
+        <div className={styles.detailContent}>
+          <p>{selected.explanation}</p>
+          <p>{selected.nextStep}</p>
+          <p className={styles.scope}>{example.scope}</p>
+          <div className={styles.references} aria-label="Supporting records">
+            {selected.references.map(reference => {
+              const id = sourceReferenceId(example, reference);
+              return <a key={reference} href={`#${id}`} onClick={() => revealRecord(id)}>{reference}</a>;
+            })}
           </div>
-          {!compact && <span className={styles.unchangedLabel}>Unchanged</span>}
         </div>
-      </div>
-
-      <div className={styles.reportFooter}>
-        {compact ? (
-          <>
-            <span>{example.compactFooter}</span>
-            <Link href={`/review#${example.anchor}`}>Inspect the records <ArrowUpRight size={14} aria-hidden="true" /></Link>
-          </>
-        ) : (
-          <>
-            <p>{example.footerNote}</p>
-            <button type="button" className="btn btn-secondary" onClick={download}>
-              {downloaded ? <Check size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-              {downloaded ? "Downloaded .md" : "Download this draft"}
-            </button>
-            <span className="sr-only" role="status">{downloaded ? "The Markdown download contains the selected scenario and its supplied records." : ""}</span>
-          </>
-        )}
-      </div>
+      </details>}
+      <footer className={styles.reportFooter}>
+        <span className={styles.pending}>{kind === "test" ? "Test-owner review pending" : "Reviewer decision pending"}</span>
+        {compact ? <Link href={`/review#${example.anchor}`}>Inspect records <ArrowUpRight size={14} aria-hidden="true" /></Link> : <>
+          <button type="button" onClick={download}>
+            {downloaded ? <Check size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
+            {downloaded ? "Downloaded .md" : "Download this draft"}
+          </button>
+          <span className="sr-only" role="status">{downloaded ? "The Markdown download contains the selected scenario and its supplied records." : ""}</span>
+        </>}
+      </footer>
     </article>
   );
 
-  if (compact) {
-    return <div className={styles.preview}>{report}<p className={styles.previewNote}>Predefined example · No live model run</p></div>;
-  }
+  if (compact) return <div className={styles.preview}>{report}<p className={styles.previewNote}>Predefined example · No live model run</p></div>;
 
   return (
     <section id={example.anchor} className={styles.example} aria-labelledby={`${kind}-heading`}>
       <div className={styles.exampleHeading}>
         <p className="eyebrow">{example.sectionLabel}</p>
-        <h2 id={`${kind}-heading`}>{example.heading}</h2>
-        <p>{example.description}</p>
+        <h2 id={`${kind}-heading`}>{copy.heading}</h2>
+        <p>{copy.description}</p>
+        <span className={styles.revisions}>{example.from} <ArrowRight size={13} aria-hidden="true" /> {example.to}</span>
       </div>
-      <div className={styles.fullLayout}>
-        <Records records={records} example={example} />
-        <div className={styles.output}>{report}
-          <p className={styles.scope}>{example.scope}</p>
-        </div>
-      </div>
+      <div className={styles.output}>{report}<Records records={records} example={example} /></div>
     </section>
   );
 }

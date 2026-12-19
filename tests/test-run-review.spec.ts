@@ -22,48 +22,105 @@ test("the first review compares test runs without guessing a missing calibration
   const navigation = page.getByRole("navigation", { name: "Example reviews", exact: true });
   await expect(navigation.getByRole("link").first()).toHaveAttribute("href", "#test-comparison");
   await expect(page.locator("main section[id]").first()).toHaveAttribute("id", "test-comparison");
-  await expect(page.getByRole("main")).toContainText("three examples with nine scenarios");
+  await expect(page.getByText("Predefined examples · No live AI", { exact: true })).toBeVisible();
 
   const section = page.locator("#test-comparison");
-  const report = section.getByRole("article", { name: "What changed between these runs?", exact: true });
+  const report = section.getByRole("article", { name: "Compare test runs", exact: true });
+  const details = report.locator("details");
+  const sources = section.locator("details").filter({ has: page.locator("summary", { hasText: "Source records" }) });
+  await expect(page.locator("main details")).toHaveCount(6);
+  for (const disclosure of await page.locator("main details").all()) {
+    await expect(disclosure).not.toHaveAttribute("open");
+  }
   await expect(section.getByRole("radio")).toHaveCount(3);
-  await expect(section.getByRole("complementary").locator("ol > li")).toHaveCount(7);
   const missing = section.getByRole("radio", { name: "Calibration missing", exact: true });
   await expect(missing).toBeChecked();
-  await expect(report.getByRole("heading", { name: "RUN-42 pressure remains unresolved.", exact: true })).toBeVisible();
+  await expect(report.getByRole("heading", { name: "Calibration needed", exact: true })).toBeVisible();
+  await expect(report.getByRole("definition").first()).toHaveText("20 kPa");
+  await expect(report.getByRole("definition").nth(1)).toHaveText("Unknown");
+  await expect(report.getByText("Confirm the calibration assigned to RUN-42.", { exact: true })).toBeVisible();
+  await expect(report.getByText("RUN-41 converts to 20 kPa under CAL-A.", { exact: false })).toBeHidden();
+  await details.locator("summary").press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await expect(report.getByText("RUN-41 converts to 20 kPa under CAL-A.", { exact: false })).toBeVisible();
   await expect(report).toContainText("RUN-41 converts to 20 kPa under CAL-A.");
   await expect(report).toContainText("Leave its pressure and the pressure difference unresolved.");
   await expect(report).not.toContainText("22 kPa");
   await expect(report).not.toContainText("44 kPa");
   await expect(report).not.toContainText("+10%");
   await expect(report).not.toContainText("+120%");
+  await details.locator("summary").press("Space");
+  await expect(details).not.toHaveAttribute("open");
+  await details.locator("summary").press("Enter");
+  await sources.locator("summary").press("Space");
+  await expect(sources).toHaveAttribute("open", "");
+  await expect(section.getByRole("complementary").locator("ol > li")).toHaveCount(7);
+  await expect(section.getByRole("complementary")).toContainText("100 Hz sampling and the same 10-second averaging window");
+  await sources.locator("summary").press("Enter");
+  await expect(sources).not.toHaveAttribute("open");
 
   // Native radio navigation changes the supplied calibration while retaining the run conditions.
   await missing.focus();
   await page.keyboard.press("ArrowRight");
   await expect(section.getByRole("radio", { name: "Same calibration", exact: true })).toBeChecked();
-  await expect(report.getByRole("heading", { name: "Pressure change is +2 kPa (+10%).", exact: true })).toBeVisible();
+  await expect(report.getByRole("heading", { name: "+2 kPa +10%", exact: true })).toBeVisible();
+  await expect(report.getByRole("definition").nth(1)).toHaveText("22 kPa");
   await expect(report).toContainText("RUN-42 converts from 2.2 V to 22 kPa.");
   await page.keyboard.press("ArrowRight");
   await expect(section.getByRole("radio", { name: "Revised calibration", exact: true })).toBeChecked();
-  await expect(report.getByRole("heading", { name: "Pressure change is +24 kPa (+120%).", exact: true })).toBeVisible();
+  await expect(report.getByRole("heading", { name: "+24 kPa +120%", exact: true })).toBeVisible();
+  await expect(report.getByRole("definition").nth(1)).toHaveText("44 kPa");
+  await expect(report.getByText("Calibration changed: 10 → 20 kPa/V.", { exact: true })).toBeVisible();
   await expect(report).toContainText("RUN-42 uses CAL-B and converts from 2.2 V to 44 kPa.");
   await expect(report).toContainText("neither pass/fail nor the physical cause");
-  await expect(report).toContainText("PS-17 · HW C · FW 1.3 · FX-2. Same load and sampling window.");
-  await expect(section.getByRole("complementary")).toContainText("100 Hz sampling and the same 10-second averaging window");
+  for (const setup of ["PS-17", "HW C", "FW 1.3", "FX-2", "Same test conditions"]) {
+    await expect(report.getByText(setup, { exact: true })).toBeVisible();
+  }
 
   for (const link of await report.locator('a[href^="#test-"]').all()) {
     const href = await link.getAttribute("href");
     await expect(page.locator(href!)).toHaveCount(1);
   }
-  await report.getByRole("link", { name: "RUN-42-CAL", exact: true }).click();
+  const reference = report.getByRole("link", { name: "RUN-42-CAL", exact: true });
+  const calibrationRecord = page.locator("#test-run-42-cal");
+  await reference.click();
   await expect(page).toHaveURL(/#test-run-42-cal$/);
-  await expect(page.locator("#test-run-42-cal")).toContainText("revised CAL-B");
+  await expect(sources).toHaveAttribute("open", "");
+  await expect(calibrationRecord).toContainText("revised CAL-B");
+  await expect(calibrationRecord).toBeInViewport();
+  await expect(calibrationRecord).toBeFocused();
+
+  // A repeated reference click must reopen a source even when the hash does not change.
+  await sources.locator("summary").press("Enter");
+  await expect(sources).not.toHaveAttribute("open");
+  await expect(calibrationRecord).toBeHidden();
+  await reference.click();
+  await expect(page).toHaveURL(/#test-run-42-cal$/);
+  await expect(sources).toHaveAttribute("open", "");
+  await expect(calibrationRecord).toBeInViewport();
+  await expect(calibrationRecord).toBeFocused();
 
   // Selecting the new example never changes either existing example's state.
   await expect(page.locator("#change-review").getByRole("radio", { name: "Lot unknown", exact: true })).toBeChecked();
   await expect(page.locator("#issue-disposition").getByRole("radio", { name: "Revised limit", exact: true })).toBeChecked();
 });
+
+for (const [sectionId, recordId, fact] of [
+  ["test-comparison", "test-cal-a", "The 2.0 V mean therefore converts to 20 kPa."],
+  ["change-review", "change-pcn-26-268781", "Part 1746062-1 is listed."],
+  ["issue-disposition", "issue-current-spec", "The maximum permitted label offset is 1.0 mm."],
+]) {
+  test(`a direct ${sectionId} source fragment reveals only its evidence`, async ({ page }) => {
+    await page.goto(`/review#${recordId}`);
+    const section = page.locator(`#${sectionId}`);
+    const sources = section.locator("details").filter({ has: page.locator("summary", { hasText: "Source records" }) });
+    const record = page.locator(`#${recordId}`);
+    await expect(sources).toHaveAttribute("open", "");
+    await expect(record).toContainText(fact);
+    await expect(record).toBeInViewport();
+    await expect(page.locator("main details[open]")).toHaveCount(1);
+  });
+}
 
 test("test-run downloads contain the chosen calibration and every supplied record", async ({ page }) => {
   await page.goto("/review#test-comparison");
