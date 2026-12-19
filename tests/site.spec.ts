@@ -21,15 +21,17 @@ test("the homepage preview checks calibration and preserves the test setup", asy
   const preview = page.getByRole("article", { name: "What changed between these runs?" });
   await expect(preview.getByRole("radio")).toHaveCount(3);
   const stable = "PS-17 · HW C · FW 1.3 · FX-2. Same load and sampling window.";
-  for (const [scenario, finding] of [
-    ["Calibration missing", "RUN-42 pressure remains unresolved."],
-    ["Same calibration", "Pressure change is +2 kPa (+10%)."],
-    ["Revised calibration", "Pressure change is +24 kPa (+120%)."],
+  for (const [scenario, finding, reading] of [
+    ["Calibration missing", "RUN-42 pressure remains unresolved.", "Unknown"],
+    ["Same calibration", "Pressure change is +2 kPa (+10%).", "22 kPa"],
+    ["Revised calibration", "Pressure change is +24 kPa (+120%).", "44 kPa"],
   ]) {
     const choice = preview.getByRole("radio", { name: scenario, exact: true });
     await choice.press("Space");
     await expect(choice).toBeChecked();
     await expect(preview.getByRole("heading", { name: finding, exact: true })).toBeVisible();
+    await expect(preview.getByRole("definition").first()).toHaveText("20 kPa");
+    await expect(preview.getByRole("definition").nth(1)).toHaveText(reading);
     await expect(preview.getByText(stable, { exact: true })).toBeVisible();
     await expect(preview).toContainText("Test-owner review pending");
   }
@@ -55,12 +57,15 @@ test("workflow selection shows the records, draft and human decision for each jo
   await expect(workflows.getByRole("heading", { name: "The 1.4 mm offset exceeds the current limit." })).toBeVisible();
   await expect(workflows).toContainText("ISSUE-58");
   await expect(workflows).toContainText("SPEC-7");
-  await expect(workflows).toContainText("Approval, waiver and closure remain open.");
+  await workflows.getByText("Scope notes", { exact: true }).press("Enter");
+  await expect(workflows.getByText("Approval, waiver and closure remain open.", { exact: false })).toBeVisible();
   await expect(workflows.getByRole("link", { name: "Inspect the issue disposition" })).toHaveAttribute("href", "/review#issue-disposition");
   await workflows.getByRole("radio", { name: "Engineering change review", exact: true }).press("Space");
   await expect(workflows.getByRole("heading", { name: "Confirm the lot before reusing the seating result." })).toBeVisible();
   await expect(workflows).toContainText("RCV-17 · line 3");
-  await expect(workflows).toContainText("The unrelated display simulation remains a reuse candidate.");
+  await expect(workflows.locator("details")).not.toHaveAttribute("open");
+  await workflows.getByText("Scope notes", { exact: true }).press("Enter");
+  await expect(workflows.getByText("The unrelated display simulation remains a reuse candidate.", { exact: true })).toBeVisible();
   await expect(workflows.getByRole("link", { name: "Inspect the change review" })).toHaveAttribute("href", "/review#change-review");
   await expect(workflows).toContainText("Planned workflows");
   await expect(workflows.getByRole("button", { name: /copy/i })).toHaveCount(0);
@@ -73,17 +78,17 @@ test("evaluation cases distinguish a changed limit, equivalent units and missing
   for (const [scenario, decision, evidence] of [
     ["Changed limit", "Prior pass is insufficient", "95 ms"],
     ["Equivalent units", "No dimensional change", "2,000 μm"],
-    ["Missing fixture", "Ask for the missing record", "Two fixtures use different setups"],
+    ["Missing fixture", "Ask for the missing record", "Two fixtures"],
   ]) {
     await evaluation.getByRole("radio", { name: scenario, exact: true }).press("Space");
     await expect(evaluation.getByRole("heading", { name: decision, exact: true })).toBeVisible();
     await expect(evaluation).toContainText(evidence);
-    await expect(evaluation).toContainText("Expected behavior");
-    await expect(evaluation).toContainText("Incorrect conclusion");
+    await expect(evaluation).toContainText("Expected");
+    await expect(evaluation).toContainText("Incorrect");
   }
-  await expect(evaluation).toContainText("Evaluation results have not yet been published.");
-  await expect(evaluation).toContainText("No model is running here.");
-  await expect(evaluation.getByRole("link", { name: "Read the evaluation method" })).toHaveAttribute("href", "/evaluation");
+  await expect(evaluation).toContainText("No published results yet.");
+  await expect(evaluation).toContainText("No live model");
+  await expect(evaluation.getByRole("link", { name: "Evaluation method", exact: true })).toHaveAttribute("href", "/evaluation");
 });
 
 test("the educational worksheet includes the key and its copied prompt leaves it out", async ({ page, browserName }) => {

@@ -11,11 +11,13 @@
 .plans article:first-child .top span { color: var(--accent); }
 .price { display: flex; align-items: baseline; gap: 12px; margin: 20px 0 26px; font-weight: 530; font-size: clamp(40px, 3.5vw, 52px); letter-spacing: -.055em; }
 .price small { color: var(--muted); font-weight: 400; font-size: 15px; letter-spacing: -.01em; }
-.plans ul { border-top: 1px solid var(--line); width: 100%; padding-top: 25px; display: grid; gap: 14px; margin-bottom: 32px; }
+.plans ul { border-top: 1px solid var(--line); width: 100%; padding-top: 23px; display: grid; gap: 14px; margin-block: 23px 30px; }
 .plans li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: #c3c5c7; line-height: 1.5; }
 .plans li svg { width: 16px; height: 16px; margin-top: 4px; color: var(--accent); }
 .notice { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .questions { display: grid; grid-template-columns: 2fr 3fr; gap: 5vw; }
+.faqLink { display: inline-flex; align-items: center; gap: 7px; margin-top: 22px; min-height: 44px; color: var(--muted); font-size: 14px; }
+.faqLink:hover { color: var(--accent); }
 .questions details { border-bottom: 1px solid var(--line); }
 .questions details:first-child { border-top: 1px solid var(--line); }
 .questions summary {

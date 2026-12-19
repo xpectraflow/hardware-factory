@@ -35,9 +35,9 @@ export function Guides({ index = false }: { index?: boolean }) {
                 <time dateTime={post.date}>{displayDate(post.date)}</time>
               </div>
               <Title>
-                <Link href={post.path}>{post.title}<ArrowUpRight size={23} aria-hidden /></Link>
+                <Link href={post.path}>{index ? post.title : post.shortTitle}<ArrowUpRight size={23} aria-hidden /></Link>
               </Title>
-              <p>{post.description}</p>
+              {index && <p>{post.description}</p>}
             </article>
           ))}
         </div>
