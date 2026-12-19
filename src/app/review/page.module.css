@@ -11,6 +11,8 @@
 .jumpLinks a:hover { color: var(--ink); border-color: #7c5744; background: #1b1511; }
 .jumpLinks a:hover svg { color: var(--accent); }
 .disclosure { color: #929ba1; font: 12px/1.5 var(--mono); margin-top: 16px; }
+.disclosure a { color: #d5dadd; text-decoration: underline; text-underline-offset: 3px; }
+.disclosure a:hover { color: var(--accent); }
 .next { border-top: 1px solid var(--line); padding-block: 45px 60px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
 .next h2 { font-size: clamp(23px, 2.4vw, 30px); line-height: 1.2; font-weight: 520; letter-spacing: -.035em; }
 .next p { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.6; }

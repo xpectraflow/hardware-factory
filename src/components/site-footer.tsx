@@ -10,13 +10,14 @@ export function SiteFooter() {
         <div className="footer-columns">
           <div>
             <Wordmark />
-            <p>Review drafts for hardware teams: ECOs, test runs and recurring issues. Your engineer signs off.</p>
+            <p>AI workflows for hardware development: design, simulation, test and build. Your engineer signs off.</p>
           </div>
           <nav aria-label="Product">
             <h2>Hardware tools</h2>
-            <Link href="/review#test-comparison">Test-run comparison</Link>
-            <Link href="/review#change-review">Engineering changes</Link>
-            <Link href="/review#issue-disposition">Issue disposition</Link>
+            <Link href="/review#sim-review">FEA review</Link>
+            <Link href="/review#dvt-coverage">DVT coverage</Link>
+            <Link href="/review#eco-impact">ECO impact</Link>
+            <Link href="/review#ncr-disposition">NCR disposition</Link>
             <Link href="/evaluation">Evaluations</Link>
             <Link href="/#access">Early access</Link>
           </nav>
@@ -24,7 +25,7 @@ export function SiteFooter() {
             <h2>Resources</h2>
             <Link href="/blog">Engineering guides</Link>
             {posts.map(post => <Link key={post.slug} href={post.path}>{post.shortTitle}</Link>)}
-            <Link href="/example">Sensor scorecard</Link>
+            <Link href="/example">Sensor trade study</Link>
           </nav>
           <nav aria-label="Company">
             <h2>Company</h2>

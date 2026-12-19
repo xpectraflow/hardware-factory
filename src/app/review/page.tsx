@@ -12,25 +12,26 @@ export default function ReviewPage() {
     <main id="main-content" className={`shell ${styles.page}`}>
       <StructuredData nodes={[
         { "@type": "WebPage", name: page.title, url: absolute(page.path), description: page.description, isPartOf: { "@id": website["@id"] } },
-        breadcrumbs([{ path: "/", title: "Home" }, { path: page.path, title: "Example reviews" }]),
+        breadcrumbs([{ path: "/", title: "Home" }, { path: page.path, title: "Worked examples" }]),
       ]} />
       <Link href="/" className={styles.back}><ArrowLeft size={14} aria-hidden="true" /> Back to Xpectra</Link>
       <section className={styles.hero} aria-labelledby="review-title">
-        <p className="eyebrow">Interactive examples</p>
-        <h1 id="review-title">Test runs. ECOs. Open issues.</h1>
+        <p className="eyebrow">Worked examples</p>
+        <h1 id="review-title">Simulate. Test. Build.</h1>
         <p className={styles.intro}>Change one record. See what the evidence supports.</p>
         <nav className={styles.jumpLinks} aria-label="Example reviews">
-          <a href="#test-comparison"><span>01</span> Test comparison <ArrowDown size={14} aria-hidden="true" /></a>
-          <a href="#change-review"><span>02</span> Change review <ArrowDown size={14} aria-hidden="true" /></a>
-          <a href="#issue-disposition"><span>03</span> Issue disposition <ArrowDown size={14} aria-hidden="true" /></a>
+          <a href="#sim-review"><span>01</span> FEA review <ArrowDown size={14} aria-hidden="true" /></a>
+          <a href="#dvt-coverage"><span>02</span> DVT coverage <ArrowDown size={14} aria-hidden="true" /></a>
+          <a href="#eco-impact"><span>03</span> ECO impact <ArrowDown size={14} aria-hidden="true" /></a>
+          <a href="#ncr-disposition"><span>04</span> NCR disposition <ArrowDown size={14} aria-hidden="true" /></a>
         </nav>
-        <p className={styles.disclosure}>Fictional records · Copy any example into ChatGPT or Claude</p>
+        <p className={styles.disclosure}>Fictional records · Copy any example into ChatGPT or Claude · Design stage: <Link href="/example">sensor trade study</Link></p>
       </section>
       <ReviewPreview />
       <section className={styles.next} aria-labelledby="next-title">
         <div>
-          <h2 id="next-title">Want this on your own ECO?</h2>
-          <p>Design partners get one review drafted from their records. NDA first.</p>
+          <h2 id="next-title">Want this workflow for your team?</h2>
+          <p>Join early access. We send the workflow; you run it in your own assistant.</p>
         </div>
         <div className={styles.nextActions}>
           <Link href="/#access" className="btn btn-primary">Request early access <ArrowRight size={15} aria-hidden="true" /></Link>

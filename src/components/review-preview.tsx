@@ -2,59 +2,67 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Download, FileText, Gauge, Minus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Box, Check, ChevronDown, ClipboardCheck, Download, FileDiff, FileText, FileWarning, Minus } from "lucide-react";
 import {
-  reviewExamples, reviewOrder, reviewMarkdown, reviewPrompt, compareTestRuns, sourceReferenceId, calibrations, kpa, kpaPerVolt,
-  type ReviewExample, type ReviewKind, type ReviewRecord, type ReviewScenario,
+  reviewExamples, reviewOrder, reviewMarkdown, reviewPrompt, sourceReferenceId, marginOfSafety, formatMargin, coverageCounts,
+  type CoverageRow, type ReviewExample, type ReviewKind, type ReviewRecord, type ReviewScenario, type SimReadout as SimData,
 } from "@/lib/review-examples";
 import { CopyButton } from "./copy-button";
 import styles from "./review-preview.module.css";
 
-const presentation = {
-  test: {
-    heading: "Compare test runs.", description: "Change the calibration. Check the result.",
+const presentation: Record<ReviewKind, { heading: string; description: string; actions: Record<string, string> }> = {
+  sim: {
+    heading: "Review an FEA.", description: "Is the analysis ready for design review?",
     actions: {
-      missing: "Confirm the calibration assigned to RUN-42.",
-      same: "Review the pressure delta against the test objectives.",
-      revised: "Review the delta with both calibration records.",
+      "rev-b": "Re-solve on rev C with LC1, LC2 and a mesh study.",
+      "rev-c": "RE decides: reverse ECO-22 or add the ECO-23 rib.",
+      "rev-d": "Take SIM-9 and ECO-23 to the design review.",
+    },
+  },
+  dvt: {
+    heading: "Check DVT coverage.", description: "Does every requirement have a test?",
+    actions: {
+      "rev-a": "Draft T-06, T-07 and T-08 with acceptance criteria.",
+      "rev-b": "Draft T-07 thermal soak and T-08 OTA rollback.",
+      "rev-c": "RE reviews rev C. Run T-03 again on DVT units.",
     },
   },
   change: {
-    heading: "Review an ECO.", description: "Does the previous test cover this build?",
+    heading: "Assess an ECO.", description: "Does the EVT test cover the DVT build?",
     actions: {
       unknown: "Confirm the received lot and housing revision.",
-      original: "Review the matched configuration for T3 reuse.",
+      original: "RE reviews the matched configuration for T3 reuse.",
       changed: "Review equivalence evidence or scope a seating test.",
     },
   },
-  issue: {
-    heading: "Review the disposition.", description: "Same symptom. Check the applicable limit.",
+  ncr: {
+    heading: "Disposition an NCR.", description: "Same defect. Check the applicable spec.",
     actions: {
-      revised: "Review ISSUE-58 against the current 1.0 mm limit.",
-      original: "Record a new disposition for ISSUE-58.",
-      unknown: "Obtain the applicable cosmetic specification.",
+      revised: "MRB dispositions NCR-58 against the 1.0 mm limit.",
+      original: "MRB records a new disposition for NCR-58.",
+      unknown: "Get the cosmetic spec that applies to DVT.",
     },
   },
 };
 
-function ScenarioPicker({ scenarios, selected, onChange, legend, shortLabels = false }: {
-  scenarios: ReviewScenario[];
+const icons = { sim: Box, dvt: ClipboardCheck, change: FileDiff, ncr: FileWarning };
+
+function ScenarioPicker({ example, selected, onChange, shortLabels = false }: {
+  example: ReviewExample;
   selected: ReviewScenario;
   onChange: (scenario: ReviewScenario) => void;
-  legend: string;
   shortLabels?: boolean;
 }) {
   const group = useId();
-  const labels: Record<string, string> = { missing: "Missing", same: "Same", revised: "Revised" };
   return (
     <fieldset className={styles.scenarioPicker}>
-      <legend>{legend}</legend>
+      <legend>{example.pickerLegend}</legend>
       <div className={styles.choices}>
-        {scenarios.map(scenario => (
+        {example.scenarios.map(scenario => (
           <label key={scenario.id} className={selected.id === scenario.id ? styles.selectedChoice : undefined}>
             <input type="radio" name={group} value={scenario.id} aria-label={scenario.label}
               checked={selected.id === scenario.id} onChange={() => onChange(scenario)} />
-            <span>{shortLabels ? labels[scenario.id] : scenario.label}</span>
+            <span>{shortLabels && example.shortLabels ? example.shortLabels[scenario.id] : scenario.label}</span>
           </label>
         ))}
       </div>
@@ -95,38 +103,48 @@ function Records({ records, example }: { records: ReviewRecord[]; example: Revie
   );
 }
 
-function TestReadings({ selected }: { selected: ReviewScenario }) {
-  const calibration = selected.id === "same" ? calibrations.same : selected.id === "revised" ? calibrations.revised : null;
-  const comparison = compareTestRuns(calibration);
+function SimReadout({ sim, scenarioId }: { sim: SimData; scenarioId: string }) {
   return (
-    <div className={styles.testResult} aria-live="polite" aria-atomic="true">
-      <div className={styles.measurements}>
-        <div className={styles.baseline}>
-          <dl>
-            <dt><span>RUN-41</span><small>Baseline</small></dt>
-            <dd>{kpa(comparison.baselineKpa)} <small>kPa</small></dd>
-          </dl>
-          <p>2.0 V <span>× {kpaPerVolt(calibrations.same)} kPa/V</span></p>
-          <span className={styles.calibration}>CAL-A</span>
-        </div>
-        <div className={styles.current}>
-          <dl>
-            <dt><span>RUN-42</span><small>Comparison</small></dt>
-            <dd key={selected.id} className={`${styles.enter} ${comparison.currentKpa === null ? styles.unknown : ""}`}>
-              {comparison.currentKpa === null ? "Unknown" : <>{kpa(comparison.currentKpa)} <small>kPa</small></>}
-            </dd>
-          </dl>
-          <p>2.2 V <span>{calibration === null ? "× unknown" : `× ${kpaPerVolt(calibration)} kPa/V`}</span></p>
-          <span className={styles.calibration}>{calibration === null ? "Calibration missing" : selected.id === "same" ? "CAL-A" : "CAL-B"}</span>
-        </div>
-      </div>
-      <div className={`${styles.delta} ${styles.enter}`} key={selected.id}>
-        <span className={styles.deltaIcon} aria-hidden="true">{comparison.deltaKpa === null ? "?" : "Δ"}</span>
-        <div>
-          <h4>{comparison.deltaKpa === null ? "Calibration needed" : <>+{kpa(comparison.deltaKpa)} kPa <span>+{comparison.percentChange!.toFixed(1)}%</span></>}</h4>
-          <p>{calibration === null ? "RUN-42 pressure is unresolved." : selected.id === "same" ? "Same calibration. Pressure delta calculated." : `Calibration changed: ${kpaPerVolt(calibrations.same)} → ${kpaPerVolt(calibrations.revised)} kPa/V.`}</p>
-        </div>
-      </div>
+    <div className={styles.readout}>
+      <div className={styles.readoutMeta}><span>{sim.geometry}</span><span>{sim.mesh}</span></div>
+      <table className={styles.margins}>
+        <caption className="sr-only">Margin of safety by load case, {sim.source}</caption>
+        <thead><tr><th scope="col">Load case</th><th scope="col">Peak stress</th><th scope="col">MS</th></tr></thead>
+        <tbody key={scenarioId} className={styles.enter}>
+          {sim.loads.map(load => {
+            const ms = load.stressMpa === null ? null : marginOfSafety(load.stressMpa);
+            return (
+              <tr key={load.id}>
+                <th scope="row"><span>{load.id}</span><small>{load.label}</small></th>
+                <td>{load.stressMpa === null ? <span className={styles.notAnalyzed}>Not analyzed</span> : `${load.stressMpa} MPa`}</td>
+                <td><span className={`${styles.margin} ${ms === null ? styles.marginMissing : ms < 0 ? styles.marginNegative : styles.marginPositive}`}>
+                  {ms === null ? "—" : formatMargin(ms)}
+                </span></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const coverageLabels = { covered: "Covered", partial: "Partial", none: "No test" } as const;
+
+function CoverageReadout({ rows, scenarioId }: { rows: CoverageRow[]; scenarioId: string }) {
+  const counts = coverageCounts(rows);
+  return (
+    <div className={styles.readout}>
+      <div className={styles.readoutMeta}><span>Covered {counts.covered} · Partial {counts.partial} · No test {counts.none}</span><span>{rows.length} requirements</span></div>
+      <ul className={`${styles.coverage} ${styles.enter}`} key={scenarioId} aria-label="Requirement coverage">
+        {rows.map(row => (
+          <li key={row.req} className={styles[row.status]}>
+            <span className={styles.req}>{row.req}</span>
+            <span className={styles.requirement}>{row.requirement}</span>
+            <span className={styles.coverageStatus}>{row.tests ?? coverageLabels[row.status]}<span className="sr-only"> · {coverageLabels[row.status]}</span></span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -148,7 +166,9 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
   const titleId = useId();
   const records = example.records(selected);
   const copy = presentation[kind];
-  const nextAction = (copy.actions as Record<string, string>)[selected.id];
+  const nextAction = copy.actions[selected.id];
+  const artifact = example.artifact?.(selected);
+  const Icon = icons[kind];
 
   function select(scenario: ReviewScenario) {
     setSelected(scenario);
@@ -171,35 +191,42 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
   const report = (
     <article className={`${styles.panel} ${compact ? styles.compact : ""}`} aria-labelledby={titleId}>
       <div className={styles.toolbar}>
-        <span>{kind === "test" ? <Gauge size={15} aria-hidden="true" /> : <FileText size={15} aria-hidden="true" />}{kind === "test" ? "P1 / PRESSURE" : example.documentId}</span>
+        <span><Icon size={15} aria-hidden="true" />{example.toolbarLabel}</span>
         <span className={styles.draft}>Example</span>
       </div>
       <header className={styles.reportHeader}>
         <h3 id={titleId}>{example.reportTitle}</h3>
-        {kind !== "test" && <p>{example.reportSubtitle}</p>}
+        <p>{example.reportSubtitle}</p>
       </header>
-      <ScenarioPicker scenarios={example.scenarios} selected={selected} onChange={select}
-        legend={kind === "test" ? "RUN-42 calibration" : kind === "change" ? "Received housing" : "Applicable specification"} shortLabels={kind === "test"} />
-      {kind === "test" ? <TestReadings selected={selected} /> : (
-        <div className={`${styles.finding} ${styles[selected.tone]}`} aria-live="polite" aria-atomic="true">
+      <ScenarioPicker example={example} selected={selected} onChange={select} shortLabels={compact} />
+      <div aria-live="polite" aria-atomic="true">
+        {selected.sim && <SimReadout sim={selected.sim} scenarioId={selected.id} />}
+        {selected.coverage && <CoverageReadout rows={selected.coverage} scenarioId={selected.id} />}
+        <div className={`${styles.finding} ${styles[selected.tone]}`}>
           <div key={selected.id} className={styles.enter}>
             <div className={styles.findingTop}><span>{example.findingId}</span><span className={styles.status}>{selected.status}</span></div>
             <h4>{selected.title}</h4>
           </div>
         </div>
-      )}
+      </div>
       {!compact && <div className={`${styles.nextStep} ${styles.enter}`} key={selected.id}>
-        <span>Next check</span><p>{nextAction}</p><small>{selected.owner}</small>
+        <span>Action item</span><p>{nextAction}</p><small>{selected.owner}</small>
       </div>}
       <div className={styles.unchanged}>
         <Minus size={13} aria-hidden="true" />
-        {kind === "test" ? <p><span>PS-17</span><span>HW C</span><span>FW 1.3</span><span>FX-2</span><span>Same test conditions</span></p> : <p><strong>{example.stableTitle}</strong> <span>{example.stableSummary}</span></p>}
+        <p><strong>{example.stableTitle}</strong> <span>{example.stableSummary}</span></p>
       </div>
       {!compact && <details className={`${styles.reviewDetails} disclosure`}>
         <summary>Review details <ChevronDown size={15} aria-hidden="true" /></summary>
         <div className={styles.detailContent}>
           <p>{selected.explanation}</p>
           <p>{selected.nextStep}</p>
+          {artifact && (
+            <figure className={styles.artifact}>
+              <figcaption>{artifact.label}</figcaption>
+              <pre><code>{artifact.code}</code></pre>
+            </figure>
+          )}
           <p className={styles.scope}>{example.scope}</p>
           <div className={styles.references} aria-label="Supporting records">
             {selected.references.map(reference => {
@@ -210,8 +237,8 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
         </div>
       </details>}
       <footer className={styles.reportFooter}>
-        <span className={styles.pending}>{kind === "test" ? "Test-owner review pending" : "Reviewer decision pending"}</span>
-        {compact ? <Link href={`/review#${example.anchor}`}>Inspect records <ArrowRight size={14} aria-hidden="true" /></Link> : (
+        <span className={styles.pending}>{example.pending}</span>
+        {compact ? <Link href={`/review#${example.anchor}`}>Inspect the analysis <ArrowRight size={14} aria-hidden="true" /></Link> : (
           <div className={styles.footerActions}>
             <CopyButton text={reviewPrompt(kind, selected)} label="Copy prompt" className={styles.footerButton} />
             <button type="button" className={styles.footerButton} onClick={download}>
@@ -249,6 +276,6 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
 }
 
 export function ReviewPreview({ compact = false }: { compact?: boolean }) {
-  if (compact) return <ExampleReview compact kind="test" />;
+  if (compact) return <ExampleReview compact kind="sim" />;
   return <>{reviewOrder.map(kind => <ExampleReview key={kind} kind={kind} />)}</>;
 }

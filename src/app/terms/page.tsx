@@ -7,13 +7,13 @@ export const metadata = pageMetadata(page);
 
 const sections: [string, React.ReactNode][] = [
   ["This website", "The site describes products Spandra Labs Private Limited is building under the Xpectra name. By using it, you accept these terms."],
-  ["Examples are illustrative", "The worked examples, scenarios and downloadable drafts use fictional records and one public supplier notice. They are not engineering advice, approvals, test results or certifications. Your engineers remain responsible for every engineering decision."],
+  ["Examples are illustrative", "The worked examples, scenarios, scripts and downloadable drafts use fictional records and one public supplier notice. They are not engineering advice, approvals, analysis or test results, or certifications. Draft scripts have not been executed. Your engineers remain responsible for every engineering decision."],
   ["Assistant prompts", "You may paste the prompts into an assistant you are permitted to use. Check its output against your own records. We are not responsible for third-party assistants or what they produce."],
   ["Using our content", "You may download and share the examples and guides for evaluation and internal training, with attribution. Do not present them as your own product or as Xpectra results on your hardware."],
   ["Links to other sites", "Links such as the TE Connectivity supplier notice are provided for reference. We do not control those sites."],
   ["No warranty", "The website and its content are provided as is, without warranties of any kind, to the extent the law allows."],
   ["Limits of liability", "To the extent the law allows, Spandra Labs Private Limited is not liable for indirect or consequential losses arising from use of this website."],
-  ["Design-partner work", "Any design-partner engagement is governed by a separate written agreement and NDA, not by these website terms."],
+  ["Early access", "Early-access workflows are provided for evaluation, as is. You run them in your own approved assistant. Do not send us engineering files, project details or controlled information. Any paid service will have its own written terms."],
   ["Changes and contact", <>We will update this page and its effective date when these terms change. Questions go to <a href="mailto:arush@xpectraflow.com?subject=Website%20terms">arush@xpectraflow.com</a>.</>],
 ];
 

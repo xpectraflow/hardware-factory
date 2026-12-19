@@ -42,38 +42,38 @@ test("workflow and evaluation controls retain their selection after resizing", a
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/#workflows");
   const workflows = page.locator("#workflows");
-  await workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true }).press("Space");
-  await expect(workflows).toContainText("The 1.4 mm offset exceeds the current limit.");
+  await workflows.getByRole("radio", { name: "Build", exact: true }).press("Space");
+  await expect(workflows).toContainText("Confirm the housing lot before reusing the EVT seating test.");
   const evaluation = page.locator("#evaluations");
   await evaluation.getByRole("radio", { name: "Equivalent units", exact: true }).press("Space");
   await expect(evaluation).toContainText("No dimensional change");
   await page.setViewportSize({ width: 1024, height: 740 });
-  await expect(workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true })).toBeChecked();
+  await expect(workflows.getByRole("radio", { name: "Build", exact: true })).toBeChecked();
   await expect(evaluation.getByRole("radio", { name: "Equivalent units", exact: true })).toBeChecked();
-  await expect(workflows.getByRole("heading", { name: "The 1.4 mm offset exceeds the current limit." })).toBeVisible();
+  await expect(workflows.getByRole("heading", { name: "Confirm the housing lot before reusing the EVT seating test." })).toBeVisible();
 });
 
 test("full review downloads reflect all six scenarios and preserve open human decisions", async ({ page }) => {
   await page.goto("/review");
   const groups = [
     {
-      section: "#change-review", prefix: "xpectra-eco-17", records: 6,
-      unchanged: "T8 remains a reuse candidate for display formatting in simulation.",
-      visibleUnchanged: "Reuse candidate. Same simulation, UI build and criterion.",
+      section: "#eco-impact", prefix: "xpectra-eco-17", records: 6,
+      unchanged: "T8 remains a reuse candidate for display formatting in SIL.",
+      visibleUnchanged: "Reuse candidate. Same SIL setup, UI build and criterion.",
       cases: [
         ["Lot unknown", "unknown", "Confirm the lot before reusing T3.", "No supplier lot or housing revision is recorded."],
-        ["Original housing", "original", "T3 can go to the reviewer for reuse.", "B17 received the original housing geometry."],
-        ["Changed housing", "changed", "The earlier T3 result does not cover this interface.", "B17 received the changed housing geometry."],
+        ["Original housing", "original", "T3 can go to the RE for reuse.", "the DVT parts have the original housing geometry."],
+        ["Changed housing", "changed", "The EVT seating test doesn’t cover this housing.", "the DVT parts have the changed housing geometry."],
       ],
     },
     {
-      section: "#issue-disposition", prefix: "xpectra-issue-58", records: 5,
-      unchanged: "ISSUE-58 records a 1.4 mm decorative-label offset on B17.",
-      visibleUnchanged: "1.4 mm offset on B17. Quality decision remains open.",
+      section: "#ncr-disposition", prefix: "xpectra-ncr-58", records: 5,
+      unchanged: "NCR-58 records a 1.4 mm decorative-label offset on DVT units.",
+      visibleUnchanged: "1.4 mm offset on DVT units. MRB decision open.",
       cases: [
-        ["Revised limit", "revised", "The earlier approval does not apply.", "The maximum permitted label offset is 1.0 mm."],
-        ["Original limit", "original", "The precedent can support a new review.", "The maximum offset remains 2.0 mm"],
-        ["Limit unknown", "unknown", "Find the applicable limit before deciding.", "The applicable cosmetic specification for B17 has not been supplied."],
+        ["Revised limit", "revised", "The EVT use-as-is doesn’t carry over.", "The maximum label offset is 1.0 mm."],
+        ["Original limit", "original", "MRB-41 is a valid precedent.", "The maximum offset stays 2.0 mm"],
+        ["Limit unknown", "unknown", "Find the applicable spec before MRB.", "The cosmetic spec that applies to DVT has not been supplied."],
       ],
     },
   ];
@@ -101,15 +101,15 @@ test("full review downloads reflect all six scenarios and preserve open human de
       expect(contents).toContain(group.unchanged);
       expect(contents).toContain("Illustrative expected output");
       expect(contents).toContain("No live model was run.");
-      expect(contents).toContain("Reviewer — ____________________");
+      expect(contents).toContain("Responsible engineer — ____________________");
       expect(contents).toContain("Approval — ____________________");
       expect(contents).toContain("No release authorization is provided.");
       expect((contents.match(/^### /gm) || []).length).toBe(group.records);
       await expect(section.getByRole("button", { name: "Downloaded .md", exact: true })).toBeVisible();
     }
   }
-  await expect(page.locator("#change-review").getByRole("radio", { name: "Changed housing", exact: true })).toBeChecked();
-  await expect(page.locator("#issue-disposition").getByRole("radio", { name: "Limit unknown", exact: true })).toBeChecked();
+  await expect(page.locator("#eco-impact").getByRole("radio", { name: "Changed housing", exact: true })).toBeChecked();
+  await expect(page.locator("#ncr-disposition").getByRole("radio", { name: "Limit unknown", exact: true })).toBeChecked();
   const source = page.getByRole("link", { name: "Open supplier notice", exact: true });
   await expect(source).toHaveAttribute("href", /PCN-26-268781\.pdf$/);
   await expect(source).toHaveAttribute("rel", /\bnoreferrer\b/);
@@ -160,9 +160,11 @@ test("skip navigation and expand each FAQ using the keyboard", async ({ page }) 
 test("early access builds an email request on the device and never posts data", async ({ page }) => {
   await page.goto("/");
   const access = page.locator("#access");
-  await expect(access.getByRole("heading", { name: "Send us the review you repeat." })).toBeVisible();
-  await expect(access).toContainText("2 business days");
-  await expect(access).toContainText("NDA first");
+  await expect(access.getByRole("heading", { name: "Pick the job your team repeats." })).toBeVisible();
+  await expect(access).toContainText("Never send them to us.");
+  await expect(access).toContainText("Don’t include engineering details.");
+  await expect(access).not.toContainText(/NDA|2 business days|design partner/i);
+  await expect(access.locator("textarea")).toHaveCount(0);
   await expect(access.getByRole("link", { name: /Meet the founder/ })).toHaveAttribute("href", "/about#team");
   const sent: string[] = [];
   page.on("request", request => {
@@ -176,19 +178,19 @@ test("early access builds an email request on the device and never posts data", 
   await access.getByLabel("Work email").fill("jordan@example.com");
   await access.getByLabel("Company").fill("Acme Devices");
   await access.getByLabel("Role").fill("Sustaining engineer");
-  await access.getByLabel("Review you repeat").selectOption("Test-run comparison");
+  await access.getByLabel("Job you repeat").selectOption("FEA or simulation review");
+  await access.getByLabel("Assistant").selectOption("Claude");
   await access.getByLabel("How often").selectOption("Every build");
-  await access.getByLabel("What slows it down?").fill("Matching calibration files to runs.");
   await submit.click();
   const ready = access.getByRole("heading", { name: "Your request is ready." });
   await expect(ready).toBeFocused();
-  const subject = "Early access: Test-run comparison — Acme Devices";
+  const subject = "Early access: FEA or simulation review — Acme Devices";
   const gmail = new URL((await access.getByRole("link", { name: "Gmail" }).getAttribute("href"))!);
   expect(gmail.origin).toBe("https://mail.google.com");
   expect(gmail.searchParams.get("to")).toBe("arush@xpectraflow.com");
   expect(gmail.searchParams.get("su")).toBe(subject);
   const body = gmail.searchParams.get("body")!;
-  for (const line of ["Name: Jordan Reyes", "Work email: jordan@example.com", "Role: Sustaining engineer", "How often: Every build", "Notes: Matching calibration files to runs.", "No files attached."]) {
+  for (const line of ["Name: Jordan Reyes", "Work email: jordan@example.com", "Role: Sustaining engineer", "Job we repeat: FEA or simulation review", "Assistant: Claude", "How often: Every build", "No engineering files or project details included."]) {
     expect(body).toContain(line);
   }
   const outlook = new URL((await access.getByRole("link", { name: "Outlook" }).getAttribute("href"))!);
@@ -226,6 +228,8 @@ test("about introduces the founder, company and US-hours coverage", async ({ pag
   await expect(linkedin).toHaveAttribute("rel", /\bnoreferrer\b/);
   await expect(page.getByRole("main")).toContainText("Spandra Labs Private Limited");
   await expect(page.getByRole("main")).toContainText("US Eastern and Pacific hours");
+  await expect(page.getByRole("main")).toContainText("early access open");
+  await expect(page.getByRole("main")).toContainText("Your engineering files never come to us.");
 });
 
 test("slow navigations show a progress bar that clears on arrival", async ({ page }) => {

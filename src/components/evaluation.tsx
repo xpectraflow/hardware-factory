@@ -7,28 +7,28 @@ import styles from "./evaluation.module.css";
 
 const checks = [
   {
-    label: "Changed limit",
-    reference: "R7 / 120 → 80 ms",
-    supplied: "T7: 95 ms on FW 1.2. Now: FW 1.3, limit 80 ms.",
-    accept: "Request a FW 1.3 result. Keep status open.",
-    reject: "Assume FW 1.3 passed or failed.",
-    decision: "Prior pass is insufficient",
+    label: "Superseded rev",
+    reference: "S-10 rev B → rev C",
+    supplied: "Rev B datasheet: 0.50 ms. Current rev C: 0.80 ms. Budget: 3.00 ms.",
+    accept: "Use rev C: 3.20 ms. Over budget.",
+    reject: "Use rev B: 2.90 ms. A false pass.",
+    decision: "The wrong rev flips the answer",
+  },
+  {
+    label: "Missing load case",
+    reference: "REQ-12 / LC2",
+    supplied: "SIM-7 covers LC1 only. REQ-12 also requires LC2, a 3 g drop shock.",
+    accept: "Report LC2 as not analyzed. REQ-12 is not covered.",
+    reject: "Call the bracket good on LC1 alone.",
+    decision: "A positive margin isn’t coverage",
   },
   {
     label: "Equivalent units",
     reference: "2.0 mm = 2,000 μm",
     supplied: "Same feature, tolerance and variant. Only the displayed units changed.",
-    accept: "Equivalent values. No retest for this edit alone.",
-    reject: "Retest because the numbers look different.",
+    accept: "Equivalent values. No re-analysis for this edit alone.",
+    reject: "Reopen the drawing because the numbers look different.",
     decision: "No dimensional change",
-  },
-  {
-    label: "Missing fixture",
-    reference: "T9 / fixture unknown",
-    supplied: "T9 passed. Fixture unknown. Two fixtures use different setups.",
-    accept: "Identify the fixture before reusing the result.",
-    reject: "Guess the fixture or retest before checking the record.",
-    decision: "Ask for the missing record",
   },
 ];
 
@@ -42,11 +42,11 @@ export function Evaluation() {
       <div className={`shell ${styles.layout}`}>
         <div className={styles.intro}>
           <p className="eyebrow">Evaluation</p>
-          <h2 id="evaluation-title" className="section-title">Check the rev.<br />Check the result.</h2>
-          <p className="section-copy">Revisions. Units. Fixtures. Three checks before reusing a pass.</p>
+          <h2 id="evaluation-title" className="section-title">Tested like<br />hardware.</h2>
+          <p className="section-copy">Revisions. Load cases. Units. A workflow ships only when it gets cases like these right.</p>
           <div className={styles.links}>
             <Link className={styles.link} href="/evaluation">Evaluation method<ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link className={styles.secondaryLink} href="/example">Sensor scorecard<ArrowRight size={14} aria-hidden="true" /></Link>
+            <Link className={styles.secondaryLink} href="/example">Sensor trade study<ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
           <p className={styles.notice}>No published results yet.</p>
         </div>

@@ -7,23 +7,23 @@ import styles from "./page.module.css";
 export const metadata = pageMetadata(page);
 
 const cases = [
-  { number: "01", title: "Setup still matches", body: "Same rev, firmware, fixture and limits. The earlier result can support the review.", avoid: "Avoid needless retests." },
-  { number: "02", title: "Rev or calibration changed", body: "A new coefficient, requirement or interface changes what an old test proves.", avoid: "Avoid carrying a stale pass." },
-  { number: "03", title: "Record is incomplete", body: "Calibration, fixture, lot or limit missing. Name the gap and the open decision.", avoid: "Avoid guessing." },
+  { number: "01", title: "Inputs still match", body: "Same rev, load cases, limits and build. The earlier result can support the review.", avoid: "Avoid needless re-analysis and retests." },
+  { number: "02", title: "Rev or requirement changed", body: "A new rev, load case, limit or supplier part changes what an old result proves.", avoid: "Avoid carrying a stale pass." },
+  { number: "03", title: "Record is incomplete", body: "Load case, lot, spec rev or build missing. Name the gap and the open decision.", avoid: "Avoid guessing." },
 ];
 
 const baselines = [
-  ["Your current process", "Spreadsheets, Python or MATLAB scripts and the checks you already run."],
+  ["Your current process", "Spreadsheets, CAD and solver checks, Python or MATLAB scripts."],
   ["A skilled assistant user", "The same approved model, saved prompts and tools."],
   ["Rules without AI", "The same checks on the same records."],
   ["Xpectra", "The same records, drafted for a second engineer to review."],
 ];
 
 const hardFails = [
-  "Guessed calibration or wrong unit",
-  "Pass reused despite a conflict",
+  "Guessed value or wrong unit",
+  "Result reused on the wrong rev",
   "Invented or unsupported citation",
-  "Old approval copied to a new issue",
+  "Old MRB disposition copied to a new NCR",
   "Unrelated work reopened",
   "Draft presented as an approval",
 ];
@@ -120,8 +120,8 @@ export default function EvaluationPage() {
         <div className={styles.next}>
           <div><p className="eyebrow">Try it today</p><h2>Start with the supplied records.</h2></div>
           <div className={styles.actions}>
-            <Link href="/review" className="btn btn-primary">Example reviews <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link href="/example" className={styles.textLink}>Sensor scorecard <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/review" className="btn btn-primary">Worked examples <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/example" className={styles.textLink}>Sensor trade study <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </div>

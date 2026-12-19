@@ -16,75 +16,73 @@ async function enableClipboard(page: Page, browserName: string) {
   });
 }
 
-test("the homepage preview checks calibration and preserves the test setup", async ({ page }) => {
+test("the homepage FEA preview flags the wrong revision and computes each margin", async ({ page }) => {
   await page.goto("/");
-  const preview = page.getByRole("article", { name: "What changed between these runs?", exact: true });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI for hardware development.");
+  await expect(page.locator("main")).toContainText("Design · Simulation · Test · Build");
+  const preview = page.getByRole("article", { name: "Is this FEA ready for design review?", exact: true });
   await expect(preview.getByRole("radio")).toHaveCount(3);
-  for (const [scenario, finding, reading] of [
-    ["Calibration missing", "Calibration needed", "Unknown"],
-    ["Same calibration", "+2.0 kPa +10.0%", "22.0 kPa"],
-    ["Revised calibration", "+3.1 kPa +15.5%", "23.1 kPa"],
+  const margins = preview.getByRole("table");
+  for (const [scenario, finding, status, lc1, lc2, geometry] of [
+    ["Rev B · LC1 only", "SIM-7 doesn’t cover rev C.", "Wrong revision", "+0.36", "Not analyzed", "Rev B · 3.0 mm"],
+    ["Rev C · LC1 + LC2", "LC1 margin is −0.06 on rev C.", "Negative margin", "−0.06", "+0.05", "Rev C · 2.5 mm"],
+    ["Rev D · rib added", "Both margins are positive on rev D.", "Ready for RE review", "+0.21", "+0.36", "Rev D · rib"],
   ]) {
     const choice = preview.getByRole("radio", { name: scenario, exact: true });
     await choice.press("Space");
     await expect(choice).toBeChecked();
     await expect(preview.getByRole("heading", { name: finding, exact: true })).toBeVisible();
-    await expect(preview.getByRole("definition").first()).toHaveText("20.0 kPa");
-    await expect(preview.getByRole("definition").nth(1)).toHaveText(reading);
-    for (const setup of ["PS-17", "HW C", "FW 1.3", "FX-2", "Same test conditions"]) {
-      await expect(preview.getByText(setup, { exact: true })).toBeVisible();
-    }
-    await expect(preview).toContainText("Test-owner review pending");
+    await expect(preview).toContainText(status);
+    await expect(preview).toContainText(geometry);
+    await expect(margins.getByRole("row", { name: /LC1/ })).toContainText(lc1);
+    await expect(margins.getByRole("row", { name: /LC2/ })).toContainText(lc2);
+    await expect(preview.getByText("LC1 40 N belt · LC2 3 g drop · FS 1.5 on a 240 MPa allowable.", { exact: true })).toBeVisible();
+    await expect(preview).toContainText("RE review pending");
   }
-  await expect(preview.getByText("Calibration changed: 10.0 → 10.5 kPa/V.", { exact: true })).toBeVisible();
-  await preview.getByRole("radio", { name: "Revised calibration", exact: true }).focus();
+  await preview.getByRole("radio", { name: "Rev D · rib added", exact: true }).focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(preview.getByRole("radio", { name: "Same calibration", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "+2.0 kPa +10.0%", exact: true })).toBeVisible();
+  await expect(preview.getByRole("radio", { name: "Rev C · LC1 + LC2", exact: true })).toBeChecked();
+  await expect(margins.getByRole("row", { name: /LC1/ })).toContainText("171 MPa");
   await page.keyboard.press("ArrowLeft");
-  await expect(preview.getByRole("radio", { name: "Calibration missing", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "Calibration needed", exact: true })).toBeVisible();
-  await expect(preview.getByRole("definition").nth(1)).toHaveText("Unknown");
-  await expect(preview).not.toContainText("+10.0%");
-  await expect(preview).not.toContainText("+15.5%");
-  await expect(preview.getByRole("link", { name: "Inspect records" })).toHaveAttribute("href", "/review#test-comparison");
+  await expect(preview.getByRole("radio", { name: "Rev B · LC1 only", exact: true })).toBeChecked();
+  await expect(margins.getByRole("row", { name: /LC2/ })).toContainText("Not analyzed");
+  await expect(preview).not.toContainText("−0.06");
+  await expect(preview.getByRole("link", { name: "Inspect the analysis" })).toHaveAttribute("href", "/review#sim-review");
   await expect(preview.getByText("Example", { exact: true })).toBeVisible();
   await expect(page.locator(".nav-progress")).toHaveAttribute("data-state", "idle");
+  await expect(page.locator("main")).not.toContainText(/RUN-4\d|calibration|kPa/i);
 });
 
-test("workflow selection shows the records, draft and human decision for each job", async ({ page }) => {
+test("lifecycle tabs cover design, simulation, test and build", async ({ page }) => {
   await page.goto("/#workflows");
   const workflows = page.locator("#workflows");
-  await expect(workflows.getByRole("radio")).toHaveCount(3);
-  await expect(workflows.getByRole("radio", { name: "Test run comparison", exact: true })).toBeChecked();
-  await expect(workflows).toContainText("Confirm the calibration before comparing pressure.");
-  await expect(workflows.getByRole("link", { name: "Inspect the test comparison" })).toHaveAttribute("href", "/review#test-comparison");
-  await workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true }).press("Space");
-  await expect(workflows.getByRole("heading", { name: "The 1.4 mm offset exceeds the current limit." })).toBeVisible();
-  await expect(workflows).toContainText("ISSUE-58");
-  await expect(workflows).toContainText("SPEC-7");
-  await workflows.getByText("Scope notes", { exact: true }).press("Enter");
-  await expect(workflows.getByText("Approval, waiver and closure remain open.", { exact: false })).toBeVisible();
-  await expect(workflows.getByRole("link", { name: "Inspect the issue disposition" })).toHaveAttribute("href", "/review#issue-disposition");
-  await workflows.getByRole("radio", { name: "Engineering change review", exact: true }).press("Space");
-  await expect(workflows.getByRole("heading", { name: "Confirm the lot before reusing the seating result." })).toBeVisible();
-  await expect(workflows).toContainText("RCV-17 · line 3");
-  await expect(workflows.locator("details")).not.toHaveAttribute("open");
-  await workflows.getByText("Scope notes", { exact: true }).press("Enter");
-  await expect(workflows.getByText("T8: simulation evidence remains a reuse candidate.", { exact: true })).toBeVisible();
-  await expect(workflows.getByRole("link", { name: "Inspect the change review" })).toHaveAttribute("href", "/review#change-review");
-  await expect(workflows).toContainText("Coming next");
+  await expect(workflows.getByRole("heading", { level: 2 })).toHaveText(/From requirements\s*to first article\./);
+  await expect(workflows.getByRole("radio")).toHaveCount(4);
+  await expect(workflows.getByRole("radio", { name: "Design", exact: true })).toBeChecked();
+  for (const [stage, finding, job, link, href] of [
+    ["Design", "Rev C flips the decision: 3.20 ms against a 3.00 ms budget.", "Drawing and BOM checks", "Open the trade study", "/example"],
+    ["Simulate", "SIM-7 ran on rev B. Rev C is 0.5 mm thinner.", "Margin-of-safety tables", "Open the FEA review", "/review#sim-review"],
+    ["Test", "REQ-11 and REQ-14 have no test.", "Test automation", "Open the DVT check", "/review#dvt-coverage"],
+    ["Build", "Confirm the housing lot before reusing the EVT seating test.", "NCR dispositions", "Open the ECO", "/review#eco-impact"],
+  ]) {
+    await workflows.getByRole("radio", { name: stage, exact: true }).press("Space");
+    await expect(workflows.getByRole("radio", { name: stage, exact: true })).toBeChecked();
+    await expect(workflows.getByRole("heading", { name: finding, exact: true })).toBeVisible();
+    await expect(workflows.getByText(job, { exact: true })).toBeVisible();
+    await expect(workflows.getByRole("link", { name: link })).toHaveAttribute("href", href);
+    await expect(workflows).toContainText("Action item");
+  }
   await expect(workflows.getByRole("button", { name: /copy/i })).toHaveCount(0);
 });
 
-test("evaluation cases distinguish a changed limit, equivalent units and missing evidence", async ({ page }) => {
+test("evaluation cases catch a superseded rev, a missing load case and equivalent units", async ({ page }) => {
   await page.goto("/#evaluations");
   const evaluation = page.locator("#evaluations");
   await expect(evaluation.getByRole("radio")).toHaveCount(3);
   for (const [scenario, decision, evidence] of [
-    ["Changed limit", "Prior pass is insufficient", "95 ms"],
+    ["Superseded rev", "The wrong rev flips the answer", "2.90 ms"],
+    ["Missing load case", "A positive margin isn’t coverage", "3 g drop shock"],
     ["Equivalent units", "No dimensional change", "2,000 μm"],
-    ["Missing fixture", "Ask for the missing record", "Two fixtures"],
   ]) {
     await evaluation.getByRole("radio", { name: scenario, exact: true }).press("Space");
     await expect(evaluation.getByRole("heading", { name: decision, exact: true })).toBeVisible();
