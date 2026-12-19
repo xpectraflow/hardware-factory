@@ -25,7 +25,7 @@ export function Guides({ index = false }: { index?: boolean }) {
             ? <a href="/feed.xml"><Rss size={15} aria-hidden /> RSS feed</a>
             : <Link href="/blog">Engineering blog <ArrowRight size={16} aria-hidden /></Link>}
         </div>
-        {index && <p className={`section-copy ${styles.intro}`}>Work through a design review or tolerance calculation. Inspect the applicable revision, reproduce the math and identify the evidence still needed.</p>}
+        {index && <p className={`section-copy ${styles.intro}`}>Design reviews and tolerance stacks. Check the revision, calculation and missing test evidence.</p>}
         <div className={styles.cards}>
           {posts.map(post => (
             <article key={post.slug} className={styles.card}>

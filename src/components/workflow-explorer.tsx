@@ -8,19 +8,19 @@ import styles from "./workflow-explorer.module.css";
 const examples = [
   {
     name: "Test run comparison",
-    question: "Same test setup?",
+    question: "Same test configuration?",
     inputs: [
       ["Baseline", "2.0 V → 20 kPa", "RUN-41 · CAL-A"],
       ["Latest", "2.2 V · calibration missing", "RUN-42"],
-      ["Setup", "HW C · FW 1.3 · FX-2", "CONFIG-41-42 · CONDITIONS-41-42"],
+      ["Configuration", "HW C · FW 1.3 · FX-2", "CONFIG-41-42 · CONDITIONS-41-42"],
     ],
-    document: "Test comparison report",
+    document: "Test-run comparison",
     documentId: "RUN-41 / RUN-42 · DRAFT",
     status: "Calibration missing",
     finding: "Confirm the calibration before comparing pressure.",
     explanation: "Pressure delta needs RUN-42’s calibration.",
-    action: "Test engineer: confirm calibration, then compare pressure.",
-    retained: "Sensor PS-17. Matched conditions. Raw voltages retained. No root-cause conclusion.",
+    action: "Test owner: confirm RUN-42 calibration, then compare pressure.",
+    retained: "PS-17. Same fixture and conditions. Mean voltages retained; cause unresolved.",
     href: "/review#test-comparison",
     link: "Inspect the test comparison",
   },
@@ -37,9 +37,9 @@ const examples = [
     documentId: "ECO-17 / DRAFT",
     status: "Received lot unknown",
     finding: "Confirm the lot before reusing the seating result.",
-    explanation: "Same part number. Received revision unknown.",
-    action: "Receiving: confirm lot. Engineer: review T3 reuse.",
-    retained: "The unrelated display simulation remains a reuse candidate.",
+    explanation: "Same part number. Housing geometry unconfirmed.",
+    action: "Receiving: confirm lot. Mechanical reviewer: decide T3 reuse.",
+    retained: "T8: simulation evidence remains a reuse candidate.",
     href: "/review#change-review",
     link: "Inspect the change review",
   },
@@ -51,12 +51,12 @@ const examples = [
       ["Previous approval", "B16 · 2.0 mm limit", "DECISION-41"],
       ["Current limit", "B17 · 1.0 mm maximum", "SPEC-7"],
     ],
-    document: "Cosmetic issue review",
+    document: "Issue disposition draft",
     documentId: "ISSUE-58 / DRAFT",
     status: "Different acceptance limit",
     finding: "The 1.4 mm offset exceeds the current limit.",
-    explanation: "The old 2.0 mm approval does not apply.",
-    action: "Quality owner: record the disposition against SPEC-7.",
+    explanation: "Prior approval used a 2.0 mm limit.",
+    action: "Quality reviewer: record the disposition against SPEC-7.",
     retained: "Approval, waiver and closure remain open. Cosmetic result only.",
     href: "/review#issue-disposition",
     link: "Inspect the issue disposition",
@@ -76,7 +76,7 @@ export function WorkflowExplorer() {
             <p className="eyebrow">Worked examples</p>
             <h2 id="workflow-title" className="section-title">Same setup?<br />Same part? Same limit?</h2>
           </div>
-          <p className="section-copy">Test runs. Supplier changes. Inspection limits.</p>
+          <p className="section-copy">Test evidence. Engineering changes. Issue disposition.</p>
         </div>
 
         <fieldset className={styles.selector}>
@@ -137,8 +137,8 @@ export function WorkflowExplorer() {
 
         <div className={styles.planned}>
           <div><span className={styles.label}>Planned workflows</span></div>
-          <div><h3>Board bring-up notes</h3><p>Rails, boot logs and revisions. Draft checks for the debug handoff.</p></div>
-          <div><h3>Validation test plans</h3><p>Requirements and build changes. Draft setup, stimulus and acceptance checks.</p></div>
+          <div><h3>Board bring-up</h3><p>Rails, boot logs, board revision. Draft reproduction steps and open checks.</p></div>
+          <div><h3>Verification test plans</h3><p>Requirements and build changes. Draft setup, stimulus and acceptance criteria.</p></div>
         </div>
       </div>
     </section>

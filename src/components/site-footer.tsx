@@ -14,9 +14,9 @@ export function SiteFooter() {
           </div>
           <nav aria-label="Product">
             <h2>Hardware tools</h2>
-            <Link href="/review#test-comparison">Test comparison</Link>
-            <Link href="/review#change-review">Supplier changes</Link>
-            <Link href="/review#issue-disposition">Issue review</Link>
+            <Link href="/review#test-comparison">Test-run comparison</Link>
+            <Link href="/review#change-review">Engineering changes</Link>
+            <Link href="/review#issue-disposition">Issue disposition</Link>
             <Link href="/evaluation">Evaluations</Link>
             <Link href="/#access">Availability</Link>
           </nav>

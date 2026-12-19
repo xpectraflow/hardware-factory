@@ -14,16 +14,16 @@ export function Plans() {
             <ul>
               <li><Check aria-hidden />3 fictional hardware cases</li>
               <li><Check aria-hidden />9 preset scenarios</li>
-              <li><Check aria-hidden />Reports with source records</li>
+              <li><Check aria-hidden />Draft findings with source records</li>
             </ul>
             <Link href="/review" className="btn btn-primary">Try the examples <ArrowRight size={16} aria-hidden /></Link>
           </article>
           <article>
             <div className={styles.top}><h3>Team tools</h3><span>Planned</span></div>
             <ul>
-              <li><Check aria-hidden />Bring-up summaries</li>
-              <li><Check aria-hidden />BOM changes and retest questions</li>
-              <li><Check aria-hidden />Validation reports</li>
+              <li><Check aria-hidden />Bring-up and debug handoffs</li>
+              <li><Check aria-hidden />Engineering changes and retest scope</li>
+              <li><Check aria-hidden />Verification test plans</li>
             </ul>
             <a href="mailto:arush@xpectraflow.com?subject=Discuss%20a%20recurring%20engineering%20task&body=Company%3A%0ATeam%20role%3A%0AType%20of%20task%20we%20repeat%3A%0A%0ABusiness%20information%20only.%20Please%20do%20not%20attach%20technical%20files." className="btn btn-secondary">Talk engineering <ArrowUpRight size={16} aria-hidden /></a>
           </article>
@@ -36,7 +36,7 @@ export function Plans() {
 
 const questions = [
   ["What works today?", "Three fictional demos. Nine preset scenarios. Downloadable reports. No project uploads or live AI."],
-  ["What’s planned?", "Bring-up summaries, BOM-change reviews and test reports. Your engineer checks the result. The product is not yet installable or for sale."],
+  ["What’s planned?", "Bring-up handoffs, engineering change reviews and test plans. Your engineer checks the result. The product is not yet installable or for sale."],
   ["Replace our bench tools?", "Keep your CAD, DAQ and analysis scripts. Planned tools would use exports; supported formats are still being defined."],
   ["Where would files go?", "Planned delivery uses your approved assistant. Provider settings and data handling need verification before release."],
   ["Which teams?", "US civilian commercial hardware teams. We’re based in India. Defense, aerospace, controlled and mixed-use programs are excluded."],
