@@ -83,5 +83,5 @@ export const evaluation = {
 export const about = {
   title: "About Xpectra and our hardware engineering tools",
   path: "/about",
-  description: "Xpectra is building AI tools for hardware development, from bring-up notes to change reviews and validation reports. Read about our earlier software and product stage.",
+  description: "Xpectra is building AI tools for bring-up, engineering change reviews and verification. Product preview for US civilian commercial hardware teams.",
 };

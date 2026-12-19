@@ -4,6 +4,8 @@
 
 The [product strategy](research/08-product-strategy.md) describes a maintained AI workflow package for hardware teams. The [website and credibility brief](research/09-website-and-credibility.md) describes the next website iteration. Both remain proposals awaiting a working package and paid validation.
 
+The [ideal customer profile](research/14-ideal-customer-profile.md) defines the proposed US buyer, reviewer, budget owner, qualification gates, commercial account examples, space-company workflow references, work hubs and discovery channels. Google and ChatGPT wording is explicitly labeled as hypotheses to validate.
+
 The [earlier AI-native team strategy](ai-native-teams/README.md) and [Xpectra repository history](us-strategy/01-xpectra-history.md) preserve prior work. The briefs and reserved routes below come from an earlier website direction and are background material.
 
 ## Briefs
