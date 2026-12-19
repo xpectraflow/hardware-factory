@@ -42,9 +42,9 @@ export function Evaluation() {
       <div className={`shell ${styles.layout}`}>
         <div className={styles.intro}>
           <p className="eyebrow">Evaluation method</p>
-          <h2 id="evaluation-title" className="section-title">Check what the answer actually proves.</h2>
-          <p className="section-copy">A useful review catches the consequential change, leaves unaffected evidence alone, and asks for missing facts.</p>
-          <p className="section-copy">These cases show how we plan to judge workflow outputs. We will measure preparation, corrections and reviewer effort alongside errors.</p>
+          <h2 id="evaluation-title" className="section-title">Wrong revision.<br />Wrong units.<br />Missing test setup.</h2>
+          <p className="section-copy">An earlier pass may use a different limit. A different number may be the same measurement in another unit. A missing fixture record may make a result impossible to reuse.</p>
+          <p className="section-copy">These are the errors we plan to test for. We will also count the time engineers spend preparing files, correcting the draft and checking the final report.</p>
           <div className={styles.links}>
             <Link className={styles.link} href="/evaluation">Read the evaluation method<ArrowUpRight size={16} aria-hidden="true" /></Link>
             <Link className={styles.secondaryLink} href="/example">Try the sensor review scorecard<ArrowUpRight size={14} aria-hidden="true" /></Link>
@@ -78,7 +78,7 @@ export function Evaluation() {
               <p>{selected.accept}</p>
             </div>
             <div className={`${styles.expectation} ${styles.reject}`}>
-              <p><X size={15} aria-hidden="true" />Failure to catch</p>
+              <p><X size={15} aria-hidden="true" />Incorrect conclusion</p>
               <p>{selected.reject}</p>
             </div>
           </div>

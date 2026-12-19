@@ -19,17 +19,18 @@ export default function ReviewPage() {
         <div>
           <p className="eyebrow">Product preview / Example reviews</p>
           <h1 id="review-title">Inspect the work.<br />Follow the evidence.</h1>
-          <p className={styles.intro}>A source record changes. The review should show exactly which conclusion changes with it. Explore two examples and download the draft you would hand to a reviewer.</p>
+          <p className={styles.intro}>Compare test runs, check evidence after a design change and review a recurring issue. Explore three examples with nine scenarios, then download the selected draft and its source records.</p>
           <nav className={styles.jumpLinks} aria-label="Example reviews">
-            <a href="#change-review">01 Change review <ArrowDown size={14} aria-hidden="true" /></a>
-            <a href="#issue-disposition">02 Issue disposition <ArrowDown size={14} aria-hidden="true" /></a>
+            <a href="#test-comparison">01 Test comparison <ArrowDown size={14} aria-hidden="true" /></a>
+            <a href="#change-review">02 Change review <ArrowDown size={14} aria-hidden="true" /></a>
+            <a href="#issue-disposition">03 Issue disposition <ArrowDown size={14} aria-hidden="true" /></a>
           </nav>
         </div>
         <div className={styles.status}>
           <span className={styles.statusLabel}>What you are looking at</span>
           <h2>Illustrative expected outputs</h2>
-          <p>These examples use predefined logic and supplied records. No live AI runs here, and no customer results or model benchmark are represented.</p>
-          <span className={styles.statusVersion}>Example release 1.0 · 19 December 2026</span>
+          <p>These examples use predefined logic and supplied fictional records. No live AI or real test-data processing runs here. No customer results or model benchmark are represented.</p>
+          <span className={styles.statusVersion}>Example release 1.1 · 19 December 2026</span>
         </div>
       </section>
       <ReviewPreview />

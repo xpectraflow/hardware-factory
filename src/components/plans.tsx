@@ -7,41 +7,42 @@ export function Plans() {
     <section id="access" className={`section ${styles.pricing}`} aria-labelledby="access-title">
       <div className="shell">
         <p className="eyebrow">Availability</p>
-        <h2 id="access-title" className="section-title">Inspect the work today.<br />Follow the product as it develops.</h2>
+        <h2 id="access-title" className="section-title">Inspect an example.<br />Discuss a task your team repeats.</h2>
         <div className={styles.plans}>
           <article>
             <div className={styles.top}><h3>Interactive examples</h3><span>Available now</span></div>
-            <p className={styles.summary}>Change a fact. Inspect the source. Download the resulting review.</p>
+            <p className={styles.summary}>Compare test runs, review a change or check an issue against the current requirement.</p>
             <ul>
-              <li><Check aria-hidden />Two worked examples using fictional engineering records</li>
-              <li><Check aria-hidden />Six scenarios with explicit expected decisions</li>
+              <li><Check aria-hidden />Three worked examples using fictional engineering records</li>
+              <li><Check aria-hidden />Nine scenarios with explicit expected conclusions</li>
               <li><Check aria-hidden />Markdown reports you can edit and share</li>
             </ul>
             <Link href="/review" className="btn btn-primary">Inspect the examples <ArrowRight size={16} aria-hidden /></Link>
           </article>
           <article>
-            <div className={styles.top}><h3>Team workflows</h3><span>Planned</span></div>
-            <p className={styles.summary}>Maintained packages for work in your team’s approved assistant.</p>
+            <div className={styles.top}><h3>Engineering reports and reviews</h3><span>Planned</span></div>
+            <p className={styles.summary}>Use records from your existing tools to prepare a report an engineer can check.</p>
             <ul>
-              <li><Check aria-hidden />Executable checks and consistent report templates</li>
-              <li><Check aria-hidden />Versioned releases with known limits and regression cases</li>
-              <li><Check aria-hidden />Standard setup with published compatibility requirements</li>
+              <li><Check aria-hidden />Inputs such as exported logs, test setup, revisions and acceptance criteria</li>
+              <li><Check aria-hidden />Comparisons that account for units, calibration and sample rates</li>
+              <li><Check aria-hidden />Editable reports with source references and unresolved items</li>
             </ul>
-            <a href="mailto:arush@xpectraflow.com?subject=Xpectra%20team%20workflow%20updates&body=Please%20notify%20me%20when%20Xpectra%20team%20workflows%20are%20available.%0A%0ACompany%3A%0AWork%20email%3A%0AWorkflow%20of%20interest%3A" className="btn btn-secondary">Email for product updates <ArrowUpRight size={16} aria-hidden /></a>
+            <a href="mailto:arush@xpectraflow.com?subject=Discuss%20a%20recurring%20engineering%20task&body=Company%3A%0ATeam%20role%3A%0AType%20of%20task%20we%20repeat%3A%0A%0ABusiness%20information%20only.%20Please%20do%20not%20attach%20technical%20files." className="btn btn-secondary">Discuss an engineering task <ArrowUpRight size={16} aria-hidden /></a>
           </article>
         </div>
-        <p className={styles.notice}>Examples are free. Team packages are not available for purchase yet. Business inquiries only, with no technical attachments.</p>
+        <p className={styles.notice}>Examples are free. The product is in development and is not available for purchase. Contact us with business information only, without technical attachments.</p>
       </div>
     </section>
   );
 }
 
 const questions = [
-  ["What can I use today?", "You can inspect two interactive examples, switch between six scenarios and download their expected review outputs. The records are fictional, apart from the clearly cited public supplier notice. These examples do not run an AI model or process your project files."],
-  ["What will a team workflow contain?", "The planned package combines workflow instructions, scripts, source checks and editable report templates. Xpectra would maintain the package and evaluate changes to the supported assistant. The engineer would still resolve unknowns and approve decisions."],
-  ["Will we need to connect our engineering systems?", "The first packages are designed around records your team already has. No live CAD, PLM or ERP connection is planned. Your organization must allow the package and its required assistant capabilities. Supported formats and setup steps will be published before release."],
-  ["Does this work in Claude or ChatGPT today?", "The website examples run in your browser. The first workflow package is planned for Claude. ChatGPT support requires a separate compatibility check. No installable package is available from this site yet."],
-  ["Where would our project files go?", "The proposed package would run in your approved assistant, where that provider processes the files under your organization’s settings. We intend to keep project files out of Xpectra’s systems. That behavior must be verified before release. This website has no project upload or live model connection."],
+  ["What can I use today?", "You can inspect three interactive examples, switch between nine scenarios and download their expected reports. They cover a test comparison, an engineering change and a recurring issue. The records are fictional, apart from the clearly cited public supplier notice. These examples do not run an AI model or process your project files."],
+  ["What would we supply for a test report?", "The planned product would use exported logs, the test setup, hardware and firmware revisions, calibration information, sample rates and acceptance criteria. Earlier runs would provide a comparison where the conditions allow it. Missing or incompatible records would need to remain visible in the report. Supported formats are still to be established."],
+  ["What would the AI do, and what would scripts do?", "In the planned design, scripts and calculations perform explicit checks, such as unit conversion, calibration status and comparison against supplied limits. The model drafts the report narrative with references to those results and the supplied records. An engineer checks the calculations, assumptions and conclusions, then resolves open items and approves the report."],
+  ["We already use Python, MATLAB or LabVIEW. Would this replace them?", "Your analysis scripts and data acquisition tools would stay in place. The intended starting point is their exported results and test records. If your existing process already produces a clear, reviewable report, we have not established that adding Xpectra would improve it. No live integrations are promised."],
+  ["Does this work in Claude or ChatGPT today?", "The website examples run in your browser. Product delivery through a team’s approved assistant is planned, and assistant compatibility still needs testing. No installable product is available from this site yet. We have not completed a model benchmark or measured customer time savings."],
+  ["Where would our project files go?", "This website has no project upload or live model connection. Under the proposed delivery model, your approved assistant’s provider would process project files under your organization’s settings. Permissions, script behavior, external connections and data handling must be verified before release."],
   ["Who is the product being built for?", "US civilian commercial hardware teams working across product engineering, manufacturing and validation. We operate from India. The initial service excludes defense, aerospace, controlled and mixed-use programs. Contact us with business information only."],
 ];
 

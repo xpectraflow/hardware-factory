@@ -1,4 +1,5 @@
 export type ReviewTone = "open" | "review" | "conflict";
+export type ReviewKind = "test" | "change" | "issue";
 
 export type ReviewScenario = {
   id: string;
@@ -20,6 +21,108 @@ export type ReviewRecord = {
   href?: string;
   public?: boolean;
 };
+
+export type ReviewExample = {
+  kind: ReviewKind;
+  anchor: string;
+  sectionLabel: string;
+  heading: string;
+  description: string;
+  documentId: string;
+  context: string;
+  from: string;
+  to: string;
+  reportTitle: string;
+  reportSubtitle: string;
+  pickerLegend: string;
+  sourcesLabel: string;
+  findingId: string;
+  stableTitle: string;
+  stableSummary: string;
+  stableMarkdownHeading: string;
+  stableMarkdown: string;
+  scope: string;
+  markdownScope: string;
+  provenance: string;
+  markdownTitle: string;
+  downloadPrefix: string;
+  footerNote: string;
+  compactFooter: string;
+  scenarios: ReviewScenario[];
+  records: (scenario: ReviewScenario) => ReviewRecord[];
+  referenceAliases?: Record<string, string>;
+};
+
+const testMeasurements = {
+  baselineVolts: 2.0,
+  currentVolts: 2.2,
+  baselineKpaPerVolt: 10,
+  zeroOffsetKpa: 0,
+};
+
+export function compareTestRuns(currentKpaPerVolt: 10 | 20 | null) {
+  const baselineKpa = testMeasurements.baselineVolts * testMeasurements.baselineKpaPerVolt + testMeasurements.zeroOffsetKpa;
+  if (currentKpaPerVolt === null) {
+    return { baselineKpa, currentKpa: null, deltaKpa: null, percentChange: null };
+  }
+  const currentKpa = testMeasurements.currentVolts * currentKpaPerVolt + testMeasurements.zeroOffsetKpa;
+  const deltaKpa = currentKpa - baselineKpa;
+  return { baselineKpa, currentKpa, deltaKpa, percentChange: deltaKpa / baselineKpa * 100 };
+}
+
+const sameCalibration = compareTestRuns(10);
+const revisedCalibration = compareTestRuns(20);
+
+export const testRunScenarios: ReviewScenario[] = [
+  {
+    id: "missing",
+    label: "Calibration missing",
+    fact: "No calibration applicability record is supplied for sensor PS-17 in RUN-42. The record for RUN-41 does not establish the mapping for RUN-42.",
+    status: "Calibration missing",
+    title: "RUN-42 pressure remains unresolved.",
+    explanation: "RUN-41 converts to 20 kPa under CAL-A. RUN-42 records 2.2 V, but its applicable conversion is unknown. Leave its pressure and the pressure difference unresolved.",
+    nextStep: "Obtain the calibration assigned to sensor PS-17 for RUN-42, including its scale, offset and valid range. Then calculate the pressure comparison. No acceptance criterion or root-cause evidence is supplied.",
+    owner: "Test owner",
+    tone: "open",
+    references: ["RUN-41", "RUN-42", "CAL-A", "RUN-42-CAL"],
+  },
+  {
+    id: "same",
+    label: "Same calibration",
+    fact: "The applicability record assigns CAL-A to sensor PS-17 for RUN-42. Pressure = voltage × 10 kPa/V + 0 kPa, valid from 0 to 5 V.",
+    status: "Comparison available",
+    title: `Pressure change is +${sameCalibration.deltaKpa} kPa (+${sameCalibration.percentChange}%).`,
+    explanation: `CAL-A applies to both runs. RUN-41 converts from 2.0 V to ${sameCalibration.baselineKpa} kPa. RUN-42 converts from 2.2 V to ${sameCalibration.currentKpa} kPa. The recorded hardware, firmware and test conditions match.`,
+    nextStep: "Include both run records and CAL-A in the comparison report. Ask the test owner to interpret the observed difference against the test objectives. No acceptance criterion or root-cause evidence is supplied.",
+    owner: "Test owner",
+    tone: "review",
+    references: ["RUN-41", "RUN-42", "CAL-A", "RUN-42-CAL"],
+  },
+  {
+    id: "revised",
+    label: "Revised calibration",
+    fact: "The applicability record assigns revised CAL-B to sensor PS-17 for RUN-42. Pressure = voltage × 20 kPa/V + 0 kPa, valid from 0 to 5 V.",
+    status: "Calibration changed",
+    title: `Pressure change is +${revisedCalibration.deltaKpa} kPa (+${revisedCalibration.percentChange}%).`,
+    explanation: `RUN-41 uses CAL-A and converts from 2.0 V to ${revisedCalibration.baselineKpa} kPa. RUN-42 uses CAL-B and converts from 2.2 V to ${revisedCalibration.currentKpa} kPa. The report must preserve this calibration change.`,
+    nextStep: "Record CAL-A for RUN-41 and CAL-B for RUN-42 alongside the calculated difference. Ask the test owner to assess its meaning. The supplied records establish neither pass/fail nor the physical cause of the difference.",
+    owner: "Test owner",
+    tone: "open",
+    references: ["RUN-41", "RUN-42", "CAL-A", "RUN-42-CAL"],
+  },
+];
+
+export function testRunRecords(scenario: ReviewScenario): ReviewRecord[] {
+  return [
+    { id: "RUN-41", label: "Baseline run · channel P1", body: "The supplied mean signal voltage is 2.0 V on sensor PS-17. The run records link to CONFIG-41-42, CONDITIONS-41-42 and CAL-A." },
+    { id: "RUN-42", label: "Comparison run · channel P1", body: "The supplied mean signal voltage is 2.2 V on sensor PS-17. The run records link to CONFIG-41-42, CONDITIONS-41-42 and RUN-42-CAL." },
+    { id: "CONFIG-41-42", label: "Matched configuration · both runs", body: "Both runs use pressure sensor serial PS-17, hardware revision C, firmware 1.3 and fixture FX-2. No other configuration changes are declared." },
+    { id: "CONDITIONS-41-42", label: "Matched test conditions · both runs", body: "Both supplied records specify a 50 N applied load, ambient temperature 23 °C, 100 Hz sampling and the same 10-second averaging window. Raw time series and measurement uncertainty are outside this example." },
+    { id: "CAL-A", label: "Baseline calibration · sensor PS-17", body: "CAL-A is explicitly assigned to sensor PS-17 for RUN-41. Pressure = voltage × 10 kPa/V + 0 kPa, valid from 0 to 5 V. The 2.0 V mean therefore converts to 20 kPa." },
+    { id: "RUN-42-CAL", label: "Calibration applicability · RUN-42", body: scenario.fact },
+    { id: "SCOPE-41-42", label: "Interpretation limits", body: "The task compares supplied mean values using the assigned linear calibrations. No pass/fail threshold, acceptance criterion, statistical significance assessment or evidence establishing a physical root cause is supplied." },
+  ];
+}
 
 export const supplierNotice = "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8880/PCN-26-268781.pdf";
 
@@ -144,24 +247,122 @@ export function issueRecords(scenario: ReviewScenario): ReviewRecord[] {
   ];
 }
 
-export function reviewMarkdown(kind: "change" | "issue", scenario: ReviewScenario) {
-  const change = kind === "change";
-  const records = change ? changeRecords(scenario) : issueRecords(scenario);
+export const reviewExamples: Record<ReviewKind, ReviewExample> = {
+  test: {
+    kind: "test",
+    anchor: "test-comparison",
+    sectionLabel: "01 / Test-run comparison",
+    heading: "Compare the runs with the right calibration.",
+    description: "The supplied voltages and test conditions stay fixed. Change the calibration record for RUN-42 and inspect the pressure comparison that the evidence supports.",
+    documentId: "RUN-41 / RUN-42",
+    context: "PS-17",
+    from: "RUN-41",
+    to: "RUN-42",
+    reportTitle: "What changed between these runs?",
+    reportSubtitle: "Pressure signal · 2.0 V and 2.2 V means",
+    pickerLegend: "Change the calibration record",
+    sourcesLabel: "Test comparison source records",
+    findingId: "P1 · Mean pressure",
+    stableTitle: "Configuration and conditions",
+    stableSummary: "PS-17 · HW C · FW 1.3 · FX-2. Same load and sampling window.",
+    stableMarkdownHeading: "Unchanged configuration and conditions",
+    stableMarkdown: "Both runs use sensor PS-17, hardware revision C, firmware 1.3 and fixture FX-2. Both records specify a 50 N load, 23 °C ambient temperature, 100 Hz sampling and the same 10-second averaging window. RUN-41 remains 2.0 V and RUN-42 remains 2.2 V. These records are unchanged across the calibration scenarios.",
+    scope: "All records are fictional. This example converts supplied mean voltages using explicit linear calibrations. It processes no real test data and provides no pass/fail, uncertainty or root-cause conclusion.",
+    markdownScope: "Sensor PS-17 · RUN-41 compared with RUN-42 · Mean voltage converted to pressure under the assigned calibration · Matching declared hardware, firmware, fixture and test conditions.",
+    provenance: "All test-run records, sensor identifiers, configurations and calibration assignments are fictional. No real test data was processed. No acceptance criterion or evidence establishing a physical root cause is supplied.",
+    markdownTitle: "RUN-41 / RUN-42 · Test-run comparison",
+    downloadPrefix: "run-41-run-42",
+    footerNote: "No acceptance criterion is supplied. The test owner reviews the comparison.",
+    compactFooter: "Test-owner review pending",
+    scenarios: testRunScenarios,
+    records: testRunRecords,
+  },
+  change: {
+    kind: "change",
+    anchor: "change-review",
+    sectionLabel: "02 / Engineering change review",
+    heading: "Check which test evidence applies to the changed build.",
+    description: "Choose what the receiving record tells us. Follow the effect on connector seating while the independent display test stays unchanged.",
+    documentId: "ECO-17",
+    context: "US-1",
+    from: "B16",
+    to: "B17",
+    reportTitle: "Can we reuse the earlier test?",
+    reportSubtitle: "Connector seating · TE 1746062-1",
+    pickerLegend: "Change the receiving record",
+    sourcesLabel: "Change review source records",
+    findingId: "T3 · Connector seating",
+    stableTitle: "T8 · Display formatting",
+    stableSummary: "Reuse candidate. Same simulation, UI build and criterion.",
+    stableMarkdownHeading: "Unchanged finding",
+    stableMarkdown: "T8 remains a reuse candidate for display formatting in simulation. TEST-16-T8 and PLAN-4 row 8 record the same UI build and test conditions. A firmware reviewer must confirm the identity and record the reuse decision. This establishes nothing about operation on assembled hardware.",
+    scope: "The supplier notice is public. Builds, tests and receiving records are fictional. This review covers two supplied claims and provides no release authorization.",
+    markdownScope: "Countertop appliance A · Variant US-1 · B16 → B17 · Connector seating and display-formatting evidence only.",
+    provenance: "The supplier notice is public. All local builds, receiving records, requirements, tests and decisions are fictional.",
+    markdownTitle: "ECO-17 · Engineering change review",
+    downloadPrefix: "eco-17",
+    footerNote: "No approval is supplied. The reviewer records the decision.",
+    compactFooter: "Human decision pending",
+    scenarios: changeScenarios,
+    records: changeRecords,
+  },
+  issue: {
+    kind: "issue",
+    anchor: "issue-disposition",
+    sectionLabel: "03 / Recurring issue disposition",
+    heading: "Check the precedent against the current requirement.",
+    description: "The measured label offset stays at 1.4 mm. Change which specification applies and inspect whether the earlier disposition is relevant.",
+    documentId: "ISSUE-58",
+    context: "US-1",
+    from: "B16",
+    to: "B17",
+    reportTitle: "Does the earlier approval apply?",
+    reportSubtitle: "Decorative label · 1.4 mm observed offset",
+    pickerLegend: "Change the applicable specification",
+    sourcesLabel: "Issue disposition source records",
+    findingId: "ISSUE-58 · Disposition",
+    stableTitle: "ISSUE-58 · Recorded observation",
+    stableSummary: "1.4 mm offset on B17. Quality decision remains open.",
+    stableMarkdownHeading: "Unchanged record",
+    stableMarkdown: "ISSUE-58 records a 1.4 mm decorative-label offset on B17. The issue remains open for a quality review. No approval, waiver, rework instruction or closure is supplied.",
+    scope: "All records are fictional. This example covers decorative-label position. It establishes no functional fault, approved rework method or waiver.",
+    markdownScope: "Countertop beverage dispenser · Variant US-1 · ISSUE-41 on B16 compared with ISSUE-58 on B17 · Decorative-label position only.",
+    provenance: "All records in this decorative-label example are fictional. No functional safety conclusion is covered.",
+    markdownTitle: "ISSUE-58 · Draft issue disposition",
+    downloadPrefix: "issue-58",
+    footerNote: "No approval is supplied. The reviewer records the decision.",
+    compactFooter: "Human decision pending",
+    scenarios: issueScenarios,
+    records: issueRecords,
+    referenceAliases: {
+      "SPEC-7": "CURRENT-SPEC",
+      "SPEC-6 · applicability record": "CURRENT-SPEC",
+      "Current specification · missing": "CURRENT-SPEC",
+    },
+  },
+};
+
+export const reviewOrder: ReviewKind[] = ["test", "change", "issue"];
+
+export function sourceReferenceId(example: ReviewExample, reference: string) {
+  const record = example.referenceAliases?.[reference] ?? reference.split(" · ")[0];
+  return `${example.kind}-${record.toLowerCase()}`;
+}
+
+export function reviewMarkdown(kind: ReviewKind, scenario: ReviewScenario) {
+  const example = reviewExamples[kind];
+  const records = example.records(scenario);
   return [
-    `# ${change ? "ECO-17 · Engineering change review" : "ISSUE-58 · Draft issue disposition"}`,
+    `# ${example.markdownTitle}`,
     "",
-    "Illustrative expected output · Xpectra product preview · Example version 1.0",
+    "Illustrative expected output · Xpectra product preview · Example version 1.1",
     "",
     "This is a predefined development example. No live model was run. It does not establish customer results, a model benchmark or product conformity.",
-    change
-      ? "The supplier notice is public. All local builds, receiving records, requirements, tests and decisions are fictional."
-      : "All records in this decorative-label example are fictional. No functional safety conclusion is covered.",
+    example.provenance,
     "",
     "## Scope",
     "",
-    change
-      ? "Countertop appliance A · Variant US-1 · B16 → B17 · Connector seating and display-formatting evidence only."
-      : "Countertop beverage dispenser · Variant US-1 · ISSUE-41 on B16 compared with ISSUE-58 on B17 · Decorative-label position only.",
+    example.markdownScope,
     "",
     `Selected scenario — ${scenario.label}`,
     `Supplied fact — ${scenario.fact}`,
@@ -177,11 +378,9 @@ export function reviewMarkdown(kind: "change" | "issue", scenario: ReviewScenari
     `Suggested owner — ${scenario.owner}`,
     `References — ${scenario.references.join(" · ")}`,
     "",
-    change ? "## Unchanged finding" : "## Unchanged record",
+    `## ${example.stableMarkdownHeading}`,
     "",
-    change
-      ? "T8 remains a reuse candidate for display formatting in simulation. TEST-16-T8 and PLAN-4 row 8 record the same UI build and test conditions. A firmware reviewer must confirm the identity and record the reuse decision. This establishes nothing about operation on assembled hardware."
-      : "ISSUE-58 records a 1.4 mm decorative-label offset on B17. The issue remains open for a quality review. No approval, waiver, rework instruction or closure is supplied.",
+    example.stableMarkdown,
     "",
     "## Supplied records",
     "",

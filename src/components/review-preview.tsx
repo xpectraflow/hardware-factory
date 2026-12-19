@@ -4,11 +4,12 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Download, FileText, Minus } from "lucide-react";
 import {
-  changeRecords,
-  changeScenarios,
-  issueRecords,
-  issueScenarios,
+  reviewExamples,
+  reviewOrder,
   reviewMarkdown,
+  sourceReferenceId,
+  type ReviewExample,
+  type ReviewKind,
   type ReviewRecord,
   type ReviewScenario,
 } from "@/lib/review-examples";
@@ -18,17 +19,17 @@ function ScenarioPicker({
   scenarios,
   selected,
   onChange,
-  kind,
+  legend,
 }: {
   scenarios: ReviewScenario[];
   selected: ReviewScenario;
   onChange: (scenario: ReviewScenario) => void;
-  kind: "change" | "issue";
+  legend: string;
 }) {
   const group = useId();
   return (
     <fieldset className={styles.scenarioPicker}>
-      <legend>{kind === "change" ? "Change the receiving record" : "Change the applicable specification"}</legend>
+      <legend>{legend}</legend>
       <div className={styles.choices}>
         {scenarios.map(scenario => (
           <label key={scenario.id} className={selected.id === scenario.id ? styles.selectedChoice : undefined}>
@@ -47,16 +48,16 @@ function ScenarioPicker({
   );
 }
 
-function Records({ records, kind }: { records: ReviewRecord[]; kind: "change" | "issue" }) {
+function Records({ records, example }: { records: ReviewRecord[]; example: ReviewExample }) {
   return (
-    <aside className={styles.records} aria-label={kind === "change" ? "Change review source records" : "Issue disposition source records"}>
+    <aside className={styles.records} aria-label={example.sourcesLabel}>
       <div className={styles.recordsHeading}>
         <h3>Supplied records</h3>
         <span>{records.length} records</span>
       </div>
       <ol>
         {records.map(record => (
-          <li key={record.id} id={`${kind}-${record.id.toLowerCase()}`}>
+          <li key={record.id} id={`${example.kind}-${record.id.toLowerCase()}`}>
             <div className={styles.recordTop}>
               <span>{record.id}</span>
               <small>{record.public ? "Public source" : "Fictional"}</small>
@@ -71,12 +72,12 @@ function Records({ records, kind }: { records: ReviewRecord[]; kind: "change" | 
   );
 }
 
-function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "change" | "issue" }) {
-  const scenarios = kind === "change" ? changeScenarios : issueScenarios;
+function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: ReviewKind }) {
+  const example = reviewExamples[kind];
+  const scenarios = example.scenarios;
   const [selected, setSelected] = useState(scenarios[0]);
   const [downloaded, setDownloaded] = useState(false);
-  const isChange = kind === "change";
-  const records = isChange ? changeRecords(selected) : issueRecords(selected);
+  const records = example.records(selected);
   const titleId = useId();
   const dynamicId = useId();
 
@@ -91,7 +92,7 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "ch
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `xpectra-${isChange ? "eco-17" : "issue-58"}-${selected.id}.md`;
+    anchor.download = `xpectra-${example.downloadPrefix}-${selected.id}.md`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -102,21 +103,21 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "ch
   const report = (
     <article className={`${styles.panel} ${compact ? styles.compact : styles.fullPanel}`} aria-labelledby={titleId}>
       <div className={styles.toolbar}>
-        <span><FileText size={15} aria-hidden="true" /> {isChange ? "ECO-17" : "ISSUE-58"}</span>
+        <span><FileText size={15} aria-hidden="true" /> {example.documentId}</span>
         <span className={styles.draft}>Illustrative draft</span>
       </div>
       <div className={styles.reportHeader}>
-        <div className={styles.documentPath}>US-1 <span>/</span> B16 <ArrowRight size={12} aria-hidden="true" /> B17</div>
-        <h3 id={titleId}>{isChange ? "Can we reuse the earlier test?" : "Does the earlier approval apply?"}</h3>
-        <p>{isChange ? "Connector seating · TE 1746062-1" : "Decorative label · 1.4 mm observed offset"}</p>
+        <div className={styles.documentPath}>{example.context} <span>/</span> {example.from} <ArrowRight size={12} aria-hidden="true" /> {example.to}</div>
+        <h3 id={titleId}>{example.reportTitle}</h3>
+        <p>{example.reportSubtitle}</p>
       </div>
 
-      <ScenarioPicker scenarios={scenarios} selected={selected} onChange={select} kind={kind} />
+      <ScenarioPicker scenarios={scenarios} selected={selected} onChange={select} legend={example.pickerLegend} />
 
       <div className={styles.findings} aria-live="polite" aria-atomic="true" id={dynamicId}>
         <div className={`${styles.finding} ${styles[selected.tone]}`}>
           <div className={styles.findingTop}>
-            <span className={styles.findingId}>{isChange ? "T3 · Connector seating" : "ISSUE-58 · Disposition"}</span>
+            <span className={styles.findingId}>{example.findingId}</span>
             <span className={styles.status}><span aria-hidden="true" />{selected.status}</span>
           </div>
           <h4>{selected.title}</h4>
@@ -129,18 +130,16 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "ch
             </div>
           )}
           <div className={styles.references} aria-label="Supporting records">
-            {selected.references.map(reference => {
-              const record = kind === "issue" && (reference.startsWith("SPEC-7") || reference.includes("applicability record") || reference.startsWith("Current specification"))
-                ? "CURRENT-SPEC" : reference.split(" · ")[0];
-              return compact ? <span key={reference}>{reference}</span> : <a key={reference} href={`#${kind}-${record.toLowerCase()}`}>{reference}</a>;
-            })}
+            {selected.references.map(reference => compact
+              ? <span key={reference}>{reference}</span>
+              : <a key={reference} href={`#${sourceReferenceId(example, reference)}`}>{reference}</a>)}
           </div>
         </div>
         <div className={styles.unchanged}>
           <span className={styles.stableIcon} aria-hidden="true"><Minus size={13} /></span>
           <div>
-            <h4>{isChange ? "T8 · Display formatting" : "ISSUE-58 · Recorded observation"}</h4>
-            <p>{isChange ? "Reuse candidate. Same simulation, UI build and criterion." : "1.4 mm offset on B17. Quality decision remains open."}</p>
+            <h4>{example.stableTitle}</h4>
+            <p>{example.stableSummary}</p>
           </div>
           <span className={styles.unchangedLabel}>Unchanged</span>
         </div>
@@ -149,12 +148,12 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "ch
       <div className={styles.reportFooter}>
         {compact ? (
           <>
-            <span>Human decision pending</span>
-            <Link href="/review#change-review">Inspect the records <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <span>{example.compactFooter}</span>
+            <Link href={`/review#${example.anchor}`}>Inspect the records <ArrowUpRight size={14} aria-hidden="true" /></Link>
           </>
         ) : (
           <>
-            <p>No approval is supplied. The reviewer records the decision.</p>
+            <p>{example.footerNote}</p>
             <button type="button" className="btn btn-secondary" onClick={download}>
               {downloaded ? <Check size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
               {downloaded ? "Downloaded .md" : "Download this draft"}
@@ -171,20 +170,16 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "ch
   }
 
   return (
-    <section id={isChange ? "change-review" : "issue-disposition"} className={styles.example} aria-labelledby={`${kind}-heading`}>
+    <section id={example.anchor} className={styles.example} aria-labelledby={`${kind}-heading`}>
       <div className={styles.exampleHeading}>
-        <p className="eyebrow">{isChange ? "01 / Engineering change review" : "02 / Recurring issue disposition"}</p>
-        <h2 id={`${kind}-heading`}>{isChange ? "One changed fact. A different conclusion." : "A familiar issue can need a new decision."}</h2>
-        <p>{isChange
-          ? "Choose what the receiving record tells us. Follow the effect on connector seating while the independent display test stays unchanged."
-          : "The measured label offset stays at 1.4 mm. Change which specification applies and inspect whether the earlier disposition is relevant."}</p>
+        <p className="eyebrow">{example.sectionLabel}</p>
+        <h2 id={`${kind}-heading`}>{example.heading}</h2>
+        <p>{example.description}</p>
       </div>
       <div className={styles.fullLayout}>
-        <Records records={records} kind={kind} />
+        <Records records={records} example={example} />
         <div className={styles.output}>{report}
-          <p className={styles.scope}>{isChange
-            ? "The supplier notice is public. Builds, tests and receiving records are fictional. This review covers two supplied claims and provides no release authorization."
-            : "All records are fictional. This example covers decorative-label position. It establishes no functional fault, approved rework method or waiver."}</p>
+          <p className={styles.scope}>{example.scope}</p>
         </div>
       </div>
     </section>
@@ -192,6 +187,6 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: "ch
 }
 
 export function ReviewPreview({ compact = false }: { compact?: boolean }) {
-  if (compact) return <ExampleReview compact kind="change" />;
-  return <><ExampleReview kind="change" /><ExampleReview kind="issue" /></>;
+  if (compact) return <ExampleReview compact kind="test" />;
+  return <>{reviewOrder.map(kind => <ExampleReview key={kind} kind={kind} />)}</>;
 }

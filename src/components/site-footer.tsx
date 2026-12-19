@@ -10,11 +10,11 @@ export function SiteFooter() {
         <div className="footer-columns">
           <div>
             <Wordmark />
-            <p>AI workflows for US commercial hardware teams. Change reviews, issue dispositions and the evidence behind each decision.</p>
+            <p>AI tools in development for US commercial hardware teams: test reports, test run comparisons and engineering change reviews.</p>
           </div>
           <nav aria-label="Product">
-            <h2>Hardware workflows</h2>
-            <Link href="/#workflows">AI engineering workflows</Link>
+            <h2>Hardware engineering</h2>
+            <Link href="/review#test-comparison">Test run comparison</Link>
             <Link href="/review#change-review">Engineering change review</Link>
             <Link href="/review#issue-disposition">Issue disposition example</Link>
             <Link href="/evaluation">Evaluation method</Link>

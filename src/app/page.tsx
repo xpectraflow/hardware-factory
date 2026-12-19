@@ -12,9 +12,9 @@ import styles from "./home.module.css";
 export const metadata = pageMetadata(home);
 
 const steps = [
-  { Icon: FileStack, title: "Start with the records", body: "A change note, the applicable requirement and the result from the previous build." },
-  { Icon: ListChecks, title: "Inspect each finding", body: "Follow the source, compare the revisions and resolve the facts that are missing." },
-  { Icon: FileOutput, title: "Hand off a decision", body: "Export a review with the evidence, open questions and a place for the owner’s decision." },
+  { Icon: FileStack, title: "Identify the test setup", body: "Bring the run ID, hardware and firmware revisions, fixture, calibration record and test conditions alongside the results." },
+  { Icon: ListChecks, title: "Check the comparison", body: "Check units, calibration and applicable limits. Show what changed between runs and which missing records prevent a conclusion." },
+  { Icon: FileOutput, title: "Prepare the report", body: "Put the results, calculations and open questions in an editable report. The engineer checks the findings and records the next action." },
 ];
 
 export default function Home() {
@@ -29,27 +29,27 @@ export default function Home() {
         <div className={`shell ${styles.heroLayout}`}>
           <div className={styles.copy}>
             <p className={`eyebrow ${styles.product}`}><span aria-hidden="true" />Hardware Factory <span className={styles.previewLabel}>Product preview</span></p>
-            <h1 id="hero-title">AI workflows for<br /> hardware teams<span>.</span></h1>
-            <p className={styles.description}>We’re building workflows that turn engineering records into change reviews and issue dispositions your team can inspect, edit and use.</p>
+            <h1 id="hero-title">AI for test reports<br />and design reviews<span>.</span></h1>
+            <p className={styles.description}>Hardware changes. Analysis scripts and test reports need to keep up. We’re building AI tools that compare test runs, check which revision a result belongs to, and prepare reports your engineers can review.</p>
             <div className={styles.actions}>
-              <Link href="/review" className="btn btn-primary">Inspect an example <ArrowRight size={17} aria-hidden /></Link>
-              <a href="#workflows" className="btn btn-secondary">Explore workflows <ArrowDown size={16} aria-hidden /></a>
+              <Link href="/review#test-comparison" className="btn btn-primary">See a test comparison <ArrowRight size={17} aria-hidden /></Link>
+              <a href="#workflows" className="btn btn-secondary">Explore engineering tasks <ArrowDown size={16} aria-hidden /></a>
             </div>
-            <div className={styles.availability}><span aria-hidden="true" />Two interactive examples. No account needed.</div>
+            <div className={styles.availability}><span aria-hidden="true" />Three worked examples with downloadable reports.</div>
           </div>
           <div className={styles.graphic}><ReviewPreview compact /></div>
         </div>
         <div className={`shell ${styles.heroFooter}`}>
           <p>For US commercial hardware teams</p>
-          <span>Product engineering</span><span>Manufacturing</span><span>Validation</span>
+          <span>Hardware</span><span>Firmware</span><span>Test &amp; validation</span>
         </div>
       </section>
       <WorkflowExplorer />
       <section id="how-it-works" className={`section ${styles.process}`} aria-labelledby="process-title">
         <div className="shell">
           <div className={styles.processHeading}>
-            <div><p className="eyebrow">The review process</p><h2 id="process-title" className="section-title">From a source record<br />to the next decision.</h2></div>
-            <p className="section-copy">The examples show the handoff we’re designing. Your engineer can challenge a finding without reconstructing an AI conversation.</p>
+            <div><p className="eyebrow">Planned report preparation</p><h2 id="process-title" className="section-title">Keep the test setup<br />with the test result.</h2></div>
+            <p className="section-copy">A plot needs context: what was tested, how it was measured, and which conditions changed. The planned tools will carry those details into the report and identify missing setup, revision and calibration records.</p>
           </div>
           <ol className={styles.steps}>
             {steps.map(({ Icon, title, body }, index) => (
@@ -60,8 +60,8 @@ export default function Home() {
             ))}
           </ol>
           <div className={styles.delivery}>
-            <div><span className={styles.smallLabel}>Planned delivery</span><h3>Inside an assistant your team already approves.</h3></div>
-            <p>Versioned workflow packages with scripts, checks and report templates. Claude is the first planned environment. ChatGPT support depends on compatibility testing.</p>
+            <div><span className={styles.smallLabel}>Planned setup</span><h3>Start with your existing exports.</h3></div>
+            <p>The first release is planned around exported test logs, analysis results and change records. Your DAQ and existing analysis scripts stay in place. Supported formats and assistant requirements will be published after testing.</p>
             <Link href="/about#data-handling">Setup and data handling <ArrowUpRight size={15} aria-hidden /></Link>
           </div>
         </div>

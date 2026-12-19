@@ -6,9 +6,9 @@ export function GET() {
   const content = [
     "# Xpectra",
     "",
-    "> Xpectra is developing maintained AI workflow packages for US civilian commercial hardware teams. Spandra Labs Private Limited operates Xpectra from India.",
+    "> Xpectra is developing AI tools for hardware test reports, test run comparisons and engineering change reviews. Spandra Labs Private Limited operates Xpectra from India for US civilian commercial hardware teams.",
     "",
-    "The current website is a product preview with interactive, illustrative expected outputs. The change review cites a public supplier notice alongside fictional project records. No live model runs, project uploads, published model benchmarks, measured savings or customer outcomes are offered here. Team packages are planned and are not for sale. Claude is the first planned host. ChatGPT compatibility has not been established.",
+    "The current website has three interactive examples with nine predefined scenarios: test run comparison, engineering change review and recurring issue disposition. The calibration example preserves raw voltage readings and checks which conversion applies. The change review cites a public supplier notice alongside fictional project records. No live model runs, project uploads, published model benchmarks, measured savings or customer outcomes are offered here. Team tools are planned and are not for sale. Delivery through an approved assistant is planned; compatibility still needs testing.",
     "",
     "## Workflows and evaluation",
     link(home),
