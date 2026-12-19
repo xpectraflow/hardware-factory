@@ -3,6 +3,18 @@ import type { Metadata } from "next";
 // Static generation reads this value at build time. Never infer it from a preview request.
 export const origin = new URL(process.env.SITE_URL || "https://xpectraflow.com").origin;
 export const absolute = (path: string) => new URL(path, origin).href;
+export const founder = {
+  name: "Arush Kumar Singh",
+  jobTitle: "Founder",
+  linkedin: "https://www.linkedin.com/in/arush-kumar-singh/",
+};
+export const founderPerson = {
+  "@type": "Person",
+  "@id": absolute("/about#team"),
+  name: founder.name,
+  jobTitle: founder.jobTitle,
+  sameAs: [founder.linkedin],
+};
 export const organization = {
   "@type": "Organization",
   "@id": absolute("/#organization"),
@@ -10,7 +22,8 @@ export const organization = {
   legalName: "Spandra Labs Private Limited",
   url: absolute("/"),
   logo: absolute("/xpectra-mark.svg"),
-  sameAs: ["https://github.com/xpectraflow"],
+  email: "arush@xpectraflow.com",
+  founder: founderPerson,
 };
 export const website = {
   "@type": "WebSite",
@@ -57,7 +70,7 @@ export function pageMetadata({ path, title, description, date }: PageInfo): Meta
 export const home = {
   title: "AI for hardware development, bring-up and validation",
   path: "/",
-  description: "Xpectra is building AI tools for board bring-up, engineering change reviews and validation reports. Explore worked examples with revisions, test setups and open checks.",
+  description: "AI review drafts for ECOs, test-run comparisons and recurring issues. Try three worked examples in ChatGPT or Claude, or request a design-partner review.",
 };
 export const example = {
   title: "AI engineering evaluation with a sensor review scorecard",
@@ -73,15 +86,25 @@ export const blog = {
 export const review = {
   title: "Test comparison and engineering review examples",
   path: "/review",
-  description: "Explore three fictional reviews of test runs, calibration records and design changes. Choose a predefined scenario and download its expected report.",
+  description: "Three fictional hardware reviews: a test-run comparison, an ECO and an issue disposition. Change a record, copy the prompt into ChatGPT or Claude, download the draft.",
 };
 export const evaluation = {
   title: "Evaluating AI test reports and engineering reviews",
   path: "/evaluation",
-  description: "How Xpectra plans to check calibration, units, revisions and engineering conclusions, then measure the time spent preparing, correcting and reviewing a report.",
+  description: "How Xpectra scores AI review drafts: calibration, units, revisions and engineering conclusions, plus the time to prepare, correct and review each report.",
 };
 export const about = {
   title: "About Xpectra and our hardware engineering tools",
   path: "/about",
-  description: "Xpectra is building AI tools for bring-up, engineering change reviews and verification. Product preview for US civilian commercial hardware teams.",
+  description: "Meet the founder of Xpectra, see the hardware review workflows we are building and how we handle data. For US civilian commercial hardware teams.",
+};
+export const privacy = {
+  title: "Privacy policy",
+  path: "/privacy",
+  description: "How Xpectra handles website visits, early-access requests, assistant prompts and design-partner records. The site has no accounts, uploads, cookies or tracking.",
+};
+export const terms = {
+  title: "Website terms of use",
+  path: "/terms",
+  description: "Terms for using the Xpectra website, worked examples, downloadable drafts and assistant prompts. The examples are illustrative and are not engineering approvals.",
 };

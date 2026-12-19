@@ -13,6 +13,8 @@
 
 .back:hover, .score > button:hover, .repeats > button:hover { color: var(--ink); }
 
+.back { min-height: 40px; }
+
 .hero {
   display: grid;
   grid-template-columns: 1fr 1fr;

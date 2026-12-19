@@ -19,7 +19,7 @@
 @media (max-width: 720px) {
   .cards { grid-template-columns: 1fr; gap: 44px; }
   .heading { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .meta { font-size: 11px; margin-top: 18px; }
+  .meta { font-size: 12px; margin-top: 18px; }
   .intro { margin-top: 12px; }
   .card p { font-size: 15px; }
 }

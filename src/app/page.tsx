@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, FileStack, ListChecks, FileOutput, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, FileStack, ListChecks, FileOutput } from "lucide-react";
 import { ReviewPreview } from "@/components/review-preview";
 import { WorkflowExplorer } from "@/components/workflow-explorer";
+import { SampleDraft } from "@/components/sample-draft";
 import { Evaluation } from "@/components/evaluation";
 import { Plans, Questions } from "@/components/plans";
 import { Guides } from "@/components/guides";
@@ -28,14 +29,14 @@ export default function Home() {
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={`shell ${styles.heroLayout}`}>
           <div className={styles.copy}>
-            <p className={`eyebrow ${styles.product}`}><span aria-hidden="true" />Hardware Factory <span className={styles.previewLabel}>Product preview</span></p>
-            <h1 id="hero-title">AI for hardware<br />development<span>.</span></h1>
-            <p className={styles.description}>We’re building AI tools for bring-up, engineering changes and validation.</p>
+            <p className={`eyebrow ${styles.product}`}><span className={styles.datum} aria-hidden="true" />Hardware Factory <span className={styles.previewLabel}>Product preview</span></p>
+            <h1 id="hero-title">AI for hardware{" "}<br />development<span>.</span></h1>
+            <p className={styles.description}>Review drafts for ECOs, test runs and recurring issues. From your records. Your engineer signs off.</p>
             <div className={styles.actions}>
               <Link href="/review#test-comparison" className="btn btn-primary">Try an example <ArrowRight size={17} aria-hidden /></Link>
-              <a href="#workflows" className="btn btn-secondary">See the workflows <ArrowDown size={16} aria-hidden /></a>
+              <a href="#access" className="btn btn-secondary">Get early access <ArrowDown size={16} aria-hidden /></a>
             </div>
-            <div className={styles.availability}><span aria-hidden="true" />3 examples. 9 scenarios.</div>
+            <div className={styles.availability}><span aria-hidden="true" />3 worked examples · Run them in ChatGPT or Claude</div>
           </div>
           <div className={styles.graphic}><ReviewPreview compact /></div>
         </div>
@@ -45,10 +46,11 @@ export default function Home() {
         </div>
       </section>
       <WorkflowExplorer />
+      <SampleDraft />
       <section id="how-it-works" className={`section ${styles.process}`} aria-labelledby="process-title">
         <div className="shell">
           <div className={styles.processHeading}>
-            <div><p className="eyebrow">Planned tools</p><h2 id="process-title" className="section-title">Before the next build.</h2></div>
+            <div><p className="eyebrow">How it works</p><h2 id="process-title" className="section-title">Before the next build.</h2></div>
           </div>
           <ol className={styles.steps}>
             {steps.map(({ Icon, title, body }, index) => (
@@ -59,9 +61,9 @@ export default function Home() {
             ))}
           </ol>
           <div className={styles.delivery}>
-            <div><span className={styles.smallLabel}>Planned setup</span><h3>Your tools stay.</h3></div>
-            <p>Start with exported logs, BOMs and test results.</p>
-            <Link href="/about#data-handling">Setup details <ArrowUpRight size={15} aria-hidden /></Link>
+            <div><span className={styles.smallLabel}>Setup</span><h3>Your tools stay.</h3></div>
+            <p>Start with exported logs, BOMs, supplier notices and test results. No integration project.</p>
+            <Link href="/about#data-handling">Setup details <ArrowRight size={15} aria-hidden /></Link>
           </div>
         </div>
       </section>

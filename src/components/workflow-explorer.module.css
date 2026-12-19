@@ -15,7 +15,7 @@
 .number { font: 12px/1.4 var(--mono); color: #96989b; }
 .workspace { display: grid; grid-template-columns: 0.9fr 1.1fr; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 16px 16px; overflow: hidden; background: #0b0c0d; }
 .inputs { padding: clamp(24px,2.5vw,34px); min-width: 0; }
-.label { font: 500 10px/1.5 var(--mono); color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.label { font: 500 12px/1.5 var(--mono); color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
 .inputs h3 { margin-top: 12px; max-width: 24ch; font-size: clamp(23px,2.2vw,30px); font-weight: 510; line-height: 1.18; letter-spacing: -.035em; }
 .inputs ol { margin-top: 22px; }
 .inputs li { padding: 13px 0; border-top: 1px solid var(--line); }
@@ -24,13 +24,13 @@
 .inputs li svg { color: #9a9c9f; }
 .inputs li strong { font-size: 13px; font-weight: 550; }
 .inputs li p { color: var(--ink); font-size: 15px; line-height: 1.5; margin-block: 5px; }
-.inputs li > span { color: #93969b; font: 10px/1.5 var(--mono); overflow-wrap: anywhere; }
+.inputs li > span { color: #93969b; font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .output { display: flex; flex-direction: column; border-left: 1px solid var(--line); min-width: 0; background: linear-gradient(135deg,#ffffff02,transparent 65%), #101112; }
 .documentHeader { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 9px; padding: 22px 30px; border-bottom: 1px solid var(--line); }
 .documentHeader > :first-child { font-size: 13px; font-weight: 500; }
-.documentHeader > :last-child { color: var(--muted); font: 10px/1.5 var(--mono); }
+.documentHeader > :last-child { color: var(--muted); font: 12px/1.5 var(--mono); }
 .documentBody { padding: 30px; flex-grow: 1; }
-.status { display: flex; align-items: center; gap: 7px; font: 11px/1.5 var(--mono); color: #ffb18c; }
+.status { display: flex; align-items: center; gap: 7px; font: 12px/1.5 var(--mono); color: #ffb18c; }
 .status > span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .documentBody h4 { margin: 17px 0 13px; font-size: clamp(22px,2vw,27px); font-weight: 520; line-height: 1.25; letter-spacing: -.035em; max-width: 29ch; }
 .explanation { color: #b9bbbe; font-size: 15px; line-height: 1.6; }
@@ -38,7 +38,7 @@
 .owner > :first-child { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 550; color: #d3d5d8; }
 .owner > :last-child { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 8px; }
 .detail { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; color: #9fa7a4; }
-.detail summary { width: fit-content; cursor: pointer; color: var(--muted); }
+.detail summary { display: flex; align-items: center; width: fit-content; min-height: 36px; cursor: pointer; color: var(--muted); }
 .detail summary:hover { color: var(--ink); }
 .detail summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 .detail p { margin-top: 8px; max-width: 48ch; }
@@ -77,7 +77,7 @@
 }
 @media (max-width: 420px) {
   .choice { gap: 7px; font-size: 13px; padding: 16px 12px; min-height: 58px; }
-  .number { font-size: 10px; }
+  .number { font-size: 12px; }
   .inputs, .documentBody { padding: 23px 20px; }
   .documentHeader { padding: 18px 20px; }
   .inspect { padding: 17px 20px; font-size: 13px; }

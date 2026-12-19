@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const guides = ["/blog/ai-hardware-design-review", "/blog/worst-case-tolerance-stack-up"];
-const pages = ["/", "/review", "/evaluation", "/about", "/example", "/blog", ...guides];
+const pages = ["/", "/review", "/evaluation", "/about", "/privacy", "/terms", "/example", "/blog", ...guides];
 const origin = new URL(process.env.SITE_URL || "https://xpectraflow.com").origin;
 const canonical = (path: string) => new URL(path, origin).href;
 
@@ -123,6 +123,8 @@ test("all page links, footer destinations, fragments and illustrations resolve",
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }
+    // Scrolling brings more links into view. Let their prefetches finish so the next page load does not cancel them.
+    await page.waitForLoadState("networkidle");
   }
   for (const destination of destinations) {
     const [path, fragment] = destination.split("#");

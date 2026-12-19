@@ -6,8 +6,10 @@ export function Card({ label, title }: { label: string; title: string }) {
       fontFamily: "Geist", fontWeight: 500, justifyContent: "space-between",
     }}>
       <div style={{ display: "flex", alignItems: "center", fontSize: 47, letterSpacing: -2 }}>
-        <div style={{ display: "flex", marginRight: 21, transform: "skewX(-24deg)" }}>
-          {[0, 1, 2, 3].map(i => <div key={i} style={{ height: 34, width: 7, marginRight: 6, background: "#ff793f" }} />)}
+        <div style={{ position: "relative", display: "flex", width: 40, height: 40, marginRight: 22, alignItems: "center", justifyContent: "center" }}>
+          <div style={{ position: "absolute", width: 30, height: 30, border: "3px solid #ff793f", borderRadius: 999 }} />
+          <div style={{ position: "absolute", width: 3, height: 40, background: "#ff793f" }} />
+          <div style={{ position: "absolute", width: 40, height: 3, background: "#ff793f" }} />
         </div>
         xpectra
       </div>

@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Download, FileText, Gauge, Minus } from "lucide-react";
 import {
-  reviewExamples, reviewOrder, reviewMarkdown, compareTestRuns, sourceReferenceId,
+  reviewExamples, reviewOrder, reviewMarkdown, reviewPrompt, compareTestRuns, sourceReferenceId, calibrations, kpa, kpaPerVolt,
   type ReviewExample, type ReviewKind, type ReviewRecord, type ReviewScenario,
 } from "@/lib/review-examples";
+import { CopyButton } from "./copy-button";
 import styles from "./review-preview.module.css";
 
 const presentation = {
@@ -95,7 +96,7 @@ function Records({ records, example }: { records: ReviewRecord[]; example: Revie
 }
 
 function TestReadings({ selected }: { selected: ReviewScenario }) {
-  const calibration = selected.id === "same" ? 10 : selected.id === "revised" ? 20 : null;
+  const calibration = selected.id === "same" ? calibrations.same : selected.id === "revised" ? calibrations.revised : null;
   const comparison = compareTestRuns(calibration);
   return (
     <div className={styles.testResult} aria-live="polite" aria-atomic="true">
@@ -103,27 +104,27 @@ function TestReadings({ selected }: { selected: ReviewScenario }) {
         <div className={styles.baseline}>
           <dl>
             <dt><span>RUN-41</span><small>Baseline</small></dt>
-            <dd>{comparison.baselineKpa} <small>kPa</small></dd>
+            <dd>{kpa(comparison.baselineKpa)} <small>kPa</small></dd>
           </dl>
-          <p>2.0 V <span>× 10 kPa/V</span></p>
+          <p>2.0 V <span>× {kpaPerVolt(calibrations.same)} kPa/V</span></p>
           <span className={styles.calibration}>CAL-A</span>
         </div>
         <div className={styles.current}>
           <dl>
             <dt><span>RUN-42</span><small>Comparison</small></dt>
-            <dd className={comparison.currentKpa === null ? styles.unknown : undefined}>
-              {comparison.currentKpa ?? "Unknown"}{comparison.currentKpa !== null && <> <small>kPa</small></>}
+            <dd key={selected.id} className={`${styles.enter} ${comparison.currentKpa === null ? styles.unknown : ""}`}>
+              {comparison.currentKpa === null ? "Unknown" : <>{kpa(comparison.currentKpa)} <small>kPa</small></>}
             </dd>
           </dl>
-          <p>2.2 V <span>{calibration === null ? "× unknown" : `× ${calibration} kPa/V`}</span></p>
+          <p>2.2 V <span>{calibration === null ? "× unknown" : `× ${kpaPerVolt(calibration)} kPa/V`}</span></p>
           <span className={styles.calibration}>{calibration === null ? "Calibration missing" : selected.id === "same" ? "CAL-A" : "CAL-B"}</span>
         </div>
       </div>
-      <div className={styles.delta}>
+      <div className={`${styles.delta} ${styles.enter}`} key={selected.id}>
         <span className={styles.deltaIcon} aria-hidden="true">{comparison.deltaKpa === null ? "?" : "Δ"}</span>
         <div>
-          <h4>{comparison.deltaKpa === null ? "Calibration needed" : <>+{comparison.deltaKpa} kPa <span>+{comparison.percentChange}%</span></>}</h4>
-          <p>{calibration === null ? "RUN-42 pressure is unresolved." : selected.id === "same" ? "Same calibration. Pressure delta calculated." : "Calibration changed: 10 → 20 kPa/V."}</p>
+          <h4>{comparison.deltaKpa === null ? "Calibration needed" : <>+{kpa(comparison.deltaKpa)} kPa <span>+{comparison.percentChange!.toFixed(1)}%</span></>}</h4>
+          <p>{calibration === null ? "RUN-42 pressure is unresolved." : selected.id === "same" ? "Same calibration. Pressure delta calculated." : `Calibration changed: ${kpaPerVolt(calibrations.same)} → ${kpaPerVolt(calibrations.revised)} kPa/V.`}</p>
         </div>
       </div>
     </div>
@@ -174,25 +175,27 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
         <span className={styles.draft}>Example</span>
       </div>
       <header className={styles.reportHeader}>
-        <h3 id={titleId}>{kind === "test" ? "Compare test runs" : example.reportTitle}</h3>
+        <h3 id={titleId}>{example.reportTitle}</h3>
         {kind !== "test" && <p>{example.reportSubtitle}</p>}
       </header>
       <ScenarioPicker scenarios={example.scenarios} selected={selected} onChange={select}
         legend={kind === "test" ? "RUN-42 calibration" : kind === "change" ? "Received housing" : "Applicable specification"} shortLabels={kind === "test"} />
       {kind === "test" ? <TestReadings selected={selected} /> : (
         <div className={`${styles.finding} ${styles[selected.tone]}`} aria-live="polite" aria-atomic="true">
-          <div className={styles.findingTop}><span>{example.findingId}</span><span className={styles.status}>{selected.status}</span></div>
-          <h4>{selected.title}</h4>
+          <div key={selected.id} className={styles.enter}>
+            <div className={styles.findingTop}><span>{example.findingId}</span><span className={styles.status}>{selected.status}</span></div>
+            <h4>{selected.title}</h4>
+          </div>
         </div>
       )}
-      {!compact && <div className={styles.nextStep}>
+      {!compact && <div className={`${styles.nextStep} ${styles.enter}`} key={selected.id}>
         <span>Next check</span><p>{nextAction}</p><small>{selected.owner}</small>
       </div>}
       <div className={styles.unchanged}>
         <Minus size={13} aria-hidden="true" />
         {kind === "test" ? <p><span>PS-17</span><span>HW C</span><span>FW 1.3</span><span>FX-2</span><span>Same test conditions</span></p> : <p><strong>{example.stableTitle}</strong> <span>{example.stableSummary}</span></p>}
       </div>
-      {!compact && <details className={styles.reviewDetails}>
+      {!compact && <details className={`${styles.reviewDetails} disclosure`}>
         <summary>Review details <ChevronDown size={15} aria-hidden="true" /></summary>
         <div className={styles.detailContent}>
           <p>{selected.explanation}</p>
@@ -208,18 +211,21 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
       </details>}
       <footer className={styles.reportFooter}>
         <span className={styles.pending}>{kind === "test" ? "Test-owner review pending" : "Reviewer decision pending"}</span>
-        {compact ? <Link href={`/review#${example.anchor}`}>Inspect records <ArrowUpRight size={14} aria-hidden="true" /></Link> : <>
-          <button type="button" onClick={download}>
-            {downloaded ? <Check size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
-            {downloaded ? "Downloaded .md" : "Download this draft"}
-          </button>
-          <span className="sr-only" role="status">{downloaded ? "The Markdown download contains the selected scenario and its supplied records." : ""}</span>
-        </>}
+        {compact ? <Link href={`/review#${example.anchor}`}>Inspect records <ArrowRight size={14} aria-hidden="true" /></Link> : (
+          <div className={styles.footerActions}>
+            <CopyButton text={reviewPrompt(kind, selected)} label="Copy prompt" className={styles.footerButton} />
+            <button type="button" className={styles.footerButton} onClick={download}>
+              {downloaded ? <Check size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
+              {downloaded ? "Downloaded .md" : "Download this draft"}
+            </button>
+            <span className="sr-only" role="status">{downloaded ? "The Markdown download contains the selected scenario and its supplied records." : ""}</span>
+          </div>
+        )}
       </footer>
     </article>
   );
 
-  if (compact) return <div className={styles.preview}>{report}<p className={styles.previewNote}>Predefined example · No live model run</p></div>;
+  if (compact) return <div className={styles.preview}>{report}</div>;
 
   return (
     <section id={example.anchor} className={styles.example} aria-labelledby={`${kind}-heading`}>
@@ -229,7 +235,15 @@ function ExampleReview({ compact = false, kind }: { compact?: boolean; kind: Rev
         <p>{copy.description}</p>
         <span className={styles.revisions}>{example.from} <ArrowRight size={13} aria-hidden="true" /> {example.to}</span>
       </div>
-      <div className={styles.output}>{report}<Records records={records} example={example} /></div>
+      <div className={styles.output}>
+        {report}
+        <p className={styles.assistantHint}>
+          Run it yourself: copy the prompt into{" "}
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a> or{" "}
+          <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>, then compare its answer with the draft.
+        </p>
+        <Records records={records} example={example} />
+      </div>
     </section>
   );
 }

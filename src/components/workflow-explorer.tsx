@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, FileText, UserRound } from "lucide-react";
+import { ArrowRight, FileText, UserRound } from "lucide-react";
 import styles from "./workflow-explorer.module.css";
 
 const examples = [
@@ -10,7 +10,7 @@ const examples = [
     name: "Test run comparison",
     question: "Same test configuration?",
     inputs: [
-      ["Baseline", "2.0 V → 20 kPa", "RUN-41 · CAL-A"],
+      ["Baseline", "2.0 V → 20.0 kPa", "RUN-41 · CAL-A"],
       ["Latest", "2.2 V · calibration missing", "RUN-42"],
       ["Configuration", "HW C · FW 1.3 · FX-2", "CONFIG-41-42 · CONDITIONS-41-42"],
     ],
@@ -125,18 +125,18 @@ export function WorkflowExplorer() {
                 <p><UserRound size={15} aria-hidden="true" />Next step</p>
                 <p>{selected.action}</p>
               </div>
-              <details className={styles.detail} key={selected.name}>
+              <details className={`${styles.detail} disclosure`} key={selected.name}>
                 <summary>Scope notes</summary>
                 <p>{selected.retained}</p>
               </details>
             </div>
-            <Link className={styles.inspect} href={selected.href}>{selected.link}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link className={styles.inspect} href={selected.href}>{selected.link}<ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
         </div>
-        <p className={styles.caption}>Fictional builds · Predefined outcomes · Full records and downloads linked above.</p>
+        <p className={styles.caption}>Fictional records. Full evidence, downloads and assistant prompts on each example.</p>
 
         <div className={styles.planned}>
-          <div><span className={styles.label}>Planned workflows</span></div>
+          <div><span className={styles.label}>Coming next</span></div>
           <div><h3>Board bring-up</h3><p>Rails, boot logs, board revision. Draft reproduction steps and open checks.</p></div>
           <div><h3>Verification test plans</h3><p>Requirements and build changes. Draft setup, stimulus and acceptance criteria.</p></div>
         </div>

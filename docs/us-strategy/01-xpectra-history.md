@@ -4,6 +4,8 @@
 
 **Internal research · 19 December 2026 · Includes observations from private repositories**
 
+> **Link access.** Links to `xpectraflow/xpectra-web`, `xpectra`, `xpectra-client`, `xpectra-proto` and the other private repositories require xpectraflow organization access. They return 404 for anyone else.
+
 Xpectra sold a vision of faster hardware testing. Its software collects measurements, keeps them in the context of a test run, and lets engineers inspect what happened. A test team could bring a sensor file or a live feed into one workspace, replay it with colleagues and mark an event. The new company can build on that experience by helping an engineer answer a further question. **Does the evidence in this run actually verify the proposed fix?**
 
 The strongest asset is the team's understanding of what can go wrong between a physical measurement and a decision. A concrete example is already in the code. A serial number belongs to a *sensor* in the data model. That does not identify the *robot under test*. A firmware version can be recorded, but it is optional. Simply giving a language model access to this database would leave important facts missing.

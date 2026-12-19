@@ -157,17 +157,95 @@ test("skip navigation and expand each FAQ using the keyboard", async ({ page }) 
   }
 });
 
-test("contact drafts and external links have safe targets without sending data", async ({ page }) => {
+test("early access builds an email request on the device and never posts data", async ({ page }) => {
   await page.goto("/");
-  const draft = page.locator('#access a[href^="mailto:"]');
-  const href = await draft.getAttribute("href");
-  const email = new URL(href!);
-  expect(email.pathname).toBe("arush@xpectraflow.com");
-  expect(email.searchParams.get("subject")).toMatch(/engineering task/i);
-  expect(email.searchParams.get("body")).toMatch(/Team role:/);
-  expect(email.searchParams.get("body")).toMatch(/do not attach technical files/i);
+  const access = page.locator("#access");
+  await expect(access.getByRole("heading", { name: "Send us the review you repeat." })).toBeVisible();
+  await expect(access).toContainText("2 business days");
+  await expect(access).toContainText("NDA first");
+  await expect(access.getByRole("link", { name: /Meet the founder/ })).toHaveAttribute("href", "/about#team");
+  const sent: string[] = [];
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (request.method() !== "GET" || url.origin !== new URL(page.url()).origin) sent.push(`${request.method()} ${url.href}`);
+  });
+  const submit = access.getByRole("button", { name: "Continue to email" });
+  await submit.click();
+  await expect(access.getByRole("heading", { name: "Your request is ready." })).toHaveCount(0);
+  await access.getByLabel("Name").fill("Jordan Reyes");
+  await access.getByLabel("Work email").fill("jordan@example.com");
+  await access.getByLabel("Company").fill("Acme Devices");
+  await access.getByLabel("Role").fill("Sustaining engineer");
+  await access.getByLabel("Review you repeat").selectOption("Test-run comparison");
+  await access.getByLabel("How often").selectOption("Every build");
+  await access.getByLabel("What slows it down?").fill("Matching calibration files to runs.");
+  await submit.click();
+  const ready = access.getByRole("heading", { name: "Your request is ready." });
+  await expect(ready).toBeFocused();
+  const subject = "Early access: Test-run comparison — Acme Devices";
+  const gmail = new URL((await access.getByRole("link", { name: "Gmail" }).getAttribute("href"))!);
+  expect(gmail.origin).toBe("https://mail.google.com");
+  expect(gmail.searchParams.get("to")).toBe("arush@xpectraflow.com");
+  expect(gmail.searchParams.get("su")).toBe(subject);
+  const body = gmail.searchParams.get("body")!;
+  for (const line of ["Name: Jordan Reyes", "Work email: jordan@example.com", "Role: Sustaining engineer", "How often: Every build", "Notes: Matching calibration files to runs.", "No files attached."]) {
+    expect(body).toContain(line);
+  }
+  const outlook = new URL((await access.getByRole("link", { name: "Outlook" }).getAttribute("href"))!);
+  expect(outlook.origin).toBe("https://outlook.office.com");
+  expect(outlook.searchParams.get("subject")).toBe(subject);
+  expect(outlook.searchParams.get("body")).toBe(body);
+  for (const name of ["Gmail", "Outlook"]) {
+    const link = access.getByRole("link", { name });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  }
+  const mail = new URL((await access.getByRole("link", { name: "Mail app" }).getAttribute("href"))!);
+  expect(mail.protocol).toBe("mailto:");
+  expect(mail.pathname).toBe("arush@xpectraflow.com");
+  expect(mail.searchParams.get("subject")).toBe(subject);
+  expect(mail.searchParams.get("body")).toBe(body);
+  await expect(access.getByLabel("Email preview")).toContainText(subject);
+  await access.getByRole("button", { name: "Edit details" }).click();
+  await expect(access.getByLabel("Name")).toBeFocused();
+  await expect(access.getByLabel("Company")).toHaveValue("Acme Devices");
+  expect(sent).toEqual([]);
   await expect(page.locator('footer a[href^="mailto:arush@xpectraflow.com"]')).toBeVisible();
-  await expect(page.locator('a[href="https://github.com/xpectraflow"]').first()).toBeAttached();
+  await expect(page.locator('footer a[href="/privacy"]')).toBeVisible();
+  await expect(page.locator('footer a[href="/terms"]')).toBeVisible();
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+});
+
+test("about introduces the founder, company and US-hours coverage", async ({ page }) => {
+  await page.goto("/about#team");
+  const team = page.locator("#team");
+  await expect(team.getByRole("heading", { name: "Arush Kumar Singh" })).toBeVisible();
+  await expect(team.getByRole("img", { name: /Arush Kumar Singh/ })).toBeVisible();
+  const linkedin = team.getByRole("link", { name: /LinkedIn/ });
+  await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/arush-kumar-singh/");
+  await expect(linkedin).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expect(page.getByRole("main")).toContainText("Spandra Labs Private Limited");
+  await expect(page.getByRole("main")).toContainText("US Eastern and Pacific hours");
+});
+
+test("slow navigations show a progress bar that clears on arrival", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const bar = page.locator(".nav-progress");
+  await expect(bar).toHaveAttribute("data-state", "idle");
+  // Footer links start outside the viewport, so this route has not been prefetched yet.
+  await page.route(/\/privacy(\?|$)/, async route => {
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    await route.continue().catch(() => {});
+  });
+  await page.locator("footer").getByRole("link", { name: "Privacy", exact: true }).click();
+  await expect(bar).toHaveAttribute("data-state", "loading");
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy policy");
+  await expect(bar).toHaveAttribute("data-state", "idle");
+});
+
+test("external links have safe targets", async ({ page }) => {
   await page.goto("/example");
   for (const [name, url] of [["ChatGPT", "https://chatgpt.com/"], ["Claude", "https://claude.ai/new"]]) {
     const link = page.getByRole("main").getByRole("link", { name, exact: true });
@@ -228,7 +306,7 @@ test("the score threshold, pending attempts, copied report and reset stay consis
   await expect(score).toContainText("Pending review");
 });
 
-const publicPages = ["/", "/review", "/evaluation", "/about", "/example", "/blog", "/blog/ai-hardware-design-review", "/blog/worst-case-tolerance-stack-up"];
+const publicPages = ["/", "/review", "/evaluation", "/about", "/privacy", "/terms", "/example", "/blog", "/blog/ai-hardware-design-review", "/blog/worst-case-tolerance-stack-up"];
 
 for (const path of publicPages) {
   test(`content and header controls fit all target widths on ${path}`, async ({ page }) => {
