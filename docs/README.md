@@ -1,6 +1,10 @@
-# XpectraFlow website source documents
+# XpectraFlow strategy, research and website documents
 
-These files are the source material for the XpectraFlow website.
+**Start with the [current research decision](research/README.md).** It brings together Reddit engineering discussions, SpaceX engineer interviews, 303 alumni-company leads, competitive analysis and the proposed product and credibility strategy.
+
+The [product strategy](research/08-product-strategy.md) describes a maintained AI workflow package for hardware teams. The [website and credibility brief](research/09-website-and-credibility.md) describes the next website iteration. Both remain proposals awaiting a working package and paid validation.
+
+The [earlier AI-native team strategy](ai-native-teams/README.md) and [Xpectra repository history](us-strategy/01-xpectra-history.md) preserve prior work. The briefs and reserved routes below come from an earlier website direction and are background material.
 
 ## Briefs
 

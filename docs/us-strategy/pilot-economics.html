@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Factory pilot economics</title>
+<style>
+*{box-sizing:border-box}
+body{color:var(--foreground,#162e3d);font:14px/1.4 var(--font-sans,system-ui);margin:0}
+main{max-width:740px;margin:auto;padding-block:10px;font-variant-numeric:tabular-nums}
+h1{margin:0 0 4px;font-size:19px;letter-spacing:-.4px}
+p{margin:0;color:var(--muted-foreground,#596a73);font-size:12.5px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;margin:16px 0}
+label{display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:13px;font-weight:500}
+output{font-weight:650}
+input{display:block;accent-color:var(--chart-2,#107369);width:100%;margin:5px 0 2px;cursor:pointer}
+figure{height:134px;margin:0;display:grid;gap:10px;padding-block:5px}
+.row{display:grid;grid-template-columns:110px 1fr 88px;gap:12px;align-items:center;font-size:13px}
+.track{height:16px;background:var(--secondary,#edf1f2);border-radius:3px;overflow:hidden}
+.bar{height:100%;background:var(--chart-2,#158477);border-radius:3px}
+#costbar{background:var(--chart-1,#375575)}
+#basebar{background:var(--muted-foreground,#778993)}
+.row output{text-align:right}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0 8px;border-top:1px solid var(--border,#cedbdd)}
+button{background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--border,#bbc8cd);border-radius:var(--radius,6px);padding:5px 11px}
+@media(max-width:510px){form{gap:10px 16px}label{font-size:12px;flex-wrap:wrap}.row{grid-template-columns:90px 1fr 72px;gap:6px;font-size:12px}.summary{font-size:13px}h1{font-size:17px}}
+</style></head><body><main>
+<h1>Does the time recovered cover the annual fee?</h1>
+<p>Illustrative US lab economics in USD. Adjust the assumptions to match a prospective buyer.</p>
+<form id="calc">
+<div><label for="cases">Cases per month <output id="nc"></output></label><input id="cases" type="range" min="1" max="160" value="48"></div>
+<div><label for="minutes">Minutes saved per case <output id="nm"></output></label><input id="minutes" type="range" min="5" max="180" step="5" value="75"></div>
+<div><label for="rate">Cost per hour <output id="nr"></output></label><input id="rate" type="range" min="40" max="250" step="5" value="120"></div>
+<div><label for="fee">Annual fee <output id="nf"></output></label><input id="fee" type="range" min="6000" max="90000" step="1000" value="36000"></div>
+</form>
+<figure aria-label="Annual capacity value after upkeep compared with annual fee and a conservative 30 minute scenario">
+<div class="row"><span>Time value</span><div class="track"><div id="selected" class="bar"></div></div><output id="value"></output></div>
+<div class="row"><span>Annual fee</span><div class="track"><div id="costbar" class="bar"></div></div><output id="cost"></output></div>
+<div class="row"><span>At 30 min saved</span><div class="track"><div id="basebar" class="bar"></div></div><output id="base"></output></div>
+</figure>
+<div class="summary"><strong id="result" aria-live="polite"></strong><button type="reset" form="calc">Reset</button></div>
+<p>Annual time value deducts 4 upkeep hours per month and assumes 12 months of use. Excludes setup time and avoided delays. Reclaimed engineering time has value only if the team can use it.</p>
+<script>
+const el=id=>document.getElementById(id), money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+function calc(){
+ const [c,m,r,f]=['cases','minutes','rate','fee'].map(id=>Number(el(id).value));
+ const value=t=>12*(c*t/60-4)*r, v=value(m), b=value(30), mx=Math.max(v,b,f), n=Math.ceil((f/(12*r)+4)*60/m-1e-9);
+ const captions={nc:c,nm:m,nr:money(r),nf:money(f),value:money(v),cost:money(f),base:money(b)};
+ for(const [id,x] of Object.entries(captions))el(id).textContent=x;
+ for(const [id,x] of Object.entries({selected:v,costbar:f,basebar:b}))el(id).style.width=100*Math.max(0,x)/mx+'%';
+ el('result').textContent=money(v-f)+' after fees · Break-even at '+n+' cases per month';
+}
+el('calc').addEventListener('input',calc);el('calc').addEventListener('reset',()=>setTimeout(calc,0));calc();
+</script></main></body></html>

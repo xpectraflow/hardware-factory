@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 390" width="800" height="390" fill="none">
+  <title>S2 command timing by sensor revision</title>
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse" x="110">
+      <path d="M30 0H0V30" stroke="#50545a" opacity=".4"/>
+    </pattern>
+    <linearGradient id="field" x2="0" y2="1"><stop stop-color="#15181b"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
+    <linearGradient id="pulse" x2="0" y2="1"><stop stop-color="#ff7838" stop-opacity=".23"/><stop offset="1" stop-color="#ff7838" stop-opacity=".01"/></linearGradient>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V9" stroke="#ff7942" stroke-width="2" opacity=".32"/></pattern>
+  </defs>
+  <path fill="url(#field)" d="M0 0H800V390H0z"/>
+  <path fill="url(#grid)" d="M0 0H800V390H0z"/>
+  <g stroke="#737981" opacity=".43"><path d="M110 85V322M260 85V322M410 85V322M560 85V322M710 85V322M50 195H750M50 315H750"/></g>
+  <path d="M560 85V322" stroke="#efeff0" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M560 85H590V315H560Z" fill="url(#hatch)"/>
+  <path d="M50 180H110V110H545V180H750" stroke="#b2b9c0" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M110 300V230H590V300Z" fill="url(#pulse)"/>
+  <path d="M50 300H110V230H590V300H750" stroke="#ff854e" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke-width="3"><circle cx="545" cy="110" r="6" stroke="#d9dddf" fill="#101114"/><circle cx="590" cy="230" r="7" stroke="#ffaa7d" fill="#d74e15"/></g>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="20">
+    <g fill="#ccd0d4"><text x="50" y="55" letter-spacing="2">S2 / COMMAND TIMING</text><text x="560" y="55" text-anchor="middle">3.00 ms limit</text><text x="135" y="154">Rev B</text><text x="520" y="154" text-anchor="end">2.90 ms</text></g>
+    <g fill="#ff9864" font-size="22"><text x="135" y="275">Rev C</text><text x="614" y="275">3.20 ms</text></g>
+    <g fill="#98a0a9" font-size="17" text-anchor="middle"><text x="110" y="352">0</text><text x="260" y="352">1</text><text x="410" y="352">2</text><text x="560" y="352">3</text><text x="710" y="352">4 ms</text></g>
+  </g>
+</svg>
