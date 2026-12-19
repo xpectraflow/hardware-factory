@@ -55,9 +55,9 @@ export function pageMetadata({ path, title, description, date }: PageInfo): Meta
 }
 
 export const home = {
-  title: "AI for hardware test reports and design reviews",
+  title: "AI for hardware development, bring-up and validation",
   path: "/",
-  description: "Xpectra is developing AI tools for hardware test reports and design reviews. Explore test run comparisons, calibration checks and engineering change examples.",
+  description: "Xpectra is building AI tools for board bring-up, engineering change reviews and validation reports. Explore worked examples with revisions, test setups and open checks.",
 };
 export const example = {
   title: "AI engineering evaluation with a sensor review scorecard",
@@ -73,7 +73,7 @@ export const blog = {
 export const review = {
   title: "Test comparison and engineering review examples",
   path: "/review",
-  description: "Compare test runs, check calibration and review design changes in three worked examples. Change a source record and download the resulting engineering report.",
+  description: "Explore three fictional reviews of test runs, calibration records and design changes. Choose a predefined scenario and download its expected report.",
 };
 export const evaluation = {
   title: "Evaluating AI test reports and engineering reviews",
@@ -83,5 +83,5 @@ export const evaluation = {
 export const about = {
   title: "About Xpectra and our hardware engineering tools",
   path: "/about",
-  description: "Xpectra is developing AI tools for hardware test analysis and engineering reviews. Read about our earlier test-data software, product stage and planned setup.",
+  description: "Xpectra is building AI tools for hardware development, from bring-up notes to change reviews and validation reports. Read about our earlier software and product stage.",
 };

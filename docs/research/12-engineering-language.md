@@ -4,7 +4,7 @@ Updated 19 December 2026. This note updates the website brief in `09-website-and
 
 ## Lead with the work
 
-The website now leads with **AI for test reports and design reviews**. The broader company direction remains AI tools for hardware development. The first examples explain recognizable jobs:
+This earlier copy pass led with **AI for test reports and design reviews**. The [subsequent practitioner-reading pass](13-hardware-language.md) broadens the headline to **AI for hardware development** and adds bring-up and build-review language. The examples introduced here explain recognizable jobs:
 
 - Compare two test runs while checking units, calibration and test conditions.
 - Determine whether an earlier result applies after a hardware or requirement change.

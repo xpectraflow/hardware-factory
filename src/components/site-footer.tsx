@@ -10,13 +10,13 @@ export function SiteFooter() {
         <div className="footer-columns">
           <div>
             <Wordmark />
-            <p>AI tools in development for US commercial hardware teams: test reports, test run comparisons and engineering change reviews.</p>
+            <p>Planned AI tools for US civilian commercial hardware teams, from board bring-up to change reviews and testing.</p>
           </div>
           <nav aria-label="Product">
             <h2>Hardware engineering</h2>
-            <Link href="/review#test-comparison">Test run comparison</Link>
-            <Link href="/review#change-review">Engineering change review</Link>
-            <Link href="/review#issue-disposition">Issue disposition example</Link>
+            <Link href="/review#test-comparison">Compare test runs</Link>
+            <Link href="/review#change-review">Review a supplier change</Link>
+            <Link href="/review#issue-disposition">Review a recurring issue</Link>
             <Link href="/evaluation">Evaluation method</Link>
             <Link href="/#access">Product availability</Link>
           </nav>
@@ -38,7 +38,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <small>© 2026 Spandra Labs Private Limited</small>
-          <small>Based in India · Serving US civilian commercial teams</small>
+          <small>Based in India · Building for US civilian commercial teams</small>
         </div>
       </div>
     </footer>

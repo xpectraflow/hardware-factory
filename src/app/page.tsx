@@ -12,9 +12,9 @@ import styles from "./home.module.css";
 export const metadata = pageMetadata(home);
 
 const steps = [
-  { Icon: FileStack, title: "Identify the test setup", body: "Bring the run ID, hardware and firmware revisions, fixture, calibration record and test conditions alongside the results." },
-  { Icon: ListChecks, title: "Check the comparison", body: "Check units, calibration and applicable limits. Show what changed between runs and which missing records prevent a conclusion." },
-  { Icon: FileOutput, title: "Prepare the report", body: "Put the results, calculations and open questions in an editable report. The engineer checks the findings and records the next action." },
+  { Icon: FileStack, title: "Identify the tested build", body: "Record the unit or lot and hardware revision, plus firmware and test-script versions where relevant. Keep the fixture, calibration and test conditions with the result." },
+  { Icon: ListChecks, title: "Review what changed", body: "Compare the supplied BOM or drawing revisions, supplier notice and acceptance criteria. List confirmed changes, missing records and questions about retesting." },
+  { Icon: FileOutput, title: "Prepare the build review", body: "Draft the test summary and open-issue list: what failed, what was checked, and what still needs verification. The engineer reviews the findings and assigns the next action." },
 ];
 
 export default function Home() {
@@ -29,11 +29,11 @@ export default function Home() {
         <div className={`shell ${styles.heroLayout}`}>
           <div className={styles.copy}>
             <p className={`eyebrow ${styles.product}`}><span aria-hidden="true" />Hardware Factory <span className={styles.previewLabel}>Product preview</span></p>
-            <h1 id="hero-title">AI for test reports<br />and design reviews<span>.</span></h1>
-            <p className={styles.description}>Hardware changes. Analysis scripts and test reports need to keep up. We’re building AI tools that compare test runs, check which revision a result belongs to, and prepare reports your engineers can review.</p>
+            <h1 id="hero-title">AI for hardware<br />development<span>.</span></h1>
+            <p className={styles.description}>Board bring-up notes. BOM changes. Test logs. We’re building AI tools to turn the records from your bench and builds into debug summaries, engineering change reviews and test reports—with the relevant revisions and checks still to complete.</p>
             <div className={styles.actions}>
               <Link href="/review#test-comparison" className="btn btn-primary">See a test comparison <ArrowRight size={17} aria-hidden /></Link>
-              <a href="#workflows" className="btn btn-secondary">Explore engineering tasks <ArrowDown size={16} aria-hidden /></a>
+              <a href="#workflows" className="btn btn-secondary">Explore the engineering work <ArrowDown size={16} aria-hidden /></a>
             </div>
             <div className={styles.availability}><span aria-hidden="true" />Three worked examples with downloadable reports.</div>
           </div>
@@ -41,15 +41,15 @@ export default function Home() {
         </div>
         <div className={`shell ${styles.heroFooter}`}>
           <p>For US commercial hardware teams</p>
-          <span>Hardware</span><span>Firmware</span><span>Test &amp; validation</span>
+          <span>Electrical &amp; mechanical</span><span>Firmware</span><span>Test &amp; validation</span>
         </div>
       </section>
       <WorkflowExplorer />
       <section id="how-it-works" className={`section ${styles.process}`} aria-labelledby="process-title">
         <div className="shell">
           <div className={styles.processHeading}>
-            <div><p className="eyebrow">Planned report preparation</p><h2 id="process-title" className="section-title">Keep the test setup<br />with the test result.</h2></div>
-            <p className="section-copy">A plot needs context: what was tested, how it was measured, and which conditions changed. The planned tools will carry those details into the report and identify missing setup, revision and calibration records.</p>
+            <div><p className="eyebrow">Planned engineering tools</p><h2 id="process-title" className="section-title">Know what changed<br />before the next build.</h2></div>
+            <p className="section-copy">Rev B has a component substitution. The firmware has changed. The earlier test used a different fixture. The planned tools compare the supplied records and draft the review questions: which results still apply, and what needs another check?</p>
           </div>
           <ol className={styles.steps}>
             {steps.map(({ Icon, title, body }, index) => (
@@ -60,8 +60,8 @@ export default function Home() {
             ))}
           </ol>
           <div className={styles.delivery}>
-            <div><span className={styles.smallLabel}>Planned setup</span><h3>Start with your existing exports.</h3></div>
-            <p>The first release is planned around exported test logs, analysis results and change records. Your DAQ and existing analysis scripts stay in place. Supported formats and assistant requirements will be published after testing.</p>
+            <div><span className={styles.smallLabel}>Planned setup</span><h3>Start with logs, BOMs and test results.</h3></div>
+            <p>The first release is planned around files your team already produces: exported measurements, bring-up notes, bill of materials (BOM) revisions and change records. Your data acquisition, CAD and analysis tools stay in place. Supported formats and assistant requirements will be published after testing.</p>
             <Link href="/about#data-handling">Setup and data handling <ArrowUpRight size={15} aria-hidden /></Link>
           </div>
         </div>
