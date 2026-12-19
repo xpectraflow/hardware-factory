@@ -1,0 +1,249 @@
+import { readFile } from "node:fs/promises";
+import { test, expect, type Page } from "@playwright/test";
+
+// Keep simulated clipboard writes in the browser tab, including when running in parallel.
+async function simulateClipboard(page: Page, denied = false) {
+  await page.addInitScript(reject => {
+    let value = "";
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(text: string) {
+          if (reject) throw new DOMException("Permission denied", "NotAllowedError");
+          value = text;
+        },
+        async readText() { return value; },
+      },
+    });
+  }, denied);
+}
+
+test("manual clipboard fallback selects the exercise and restores focus on close", async ({ page }) => {
+  await simulateClipboard(page, true);
+  await page.goto("/example");
+  const copy = page.getByRole("button", { name: "Copy prompt", exact: true }).first();
+  for (const closeWith of ["button", "escape"]) {
+    await copy.press("Enter");
+    const manual = page.getByRole("dialog", { name: "Copy manually" });
+    const text = manual.getByRole("textbox", { name: "Copy prompt" });
+    await expect(text).toBeFocused();
+    const selected = await text.evaluate((el: HTMLTextAreaElement) =>
+      el.value.slice(el.selectionStart, el.selectionEnd));
+    expect(selected).toContain("## Source records");
+    expect(selected).toContain("S-10 C p2");
+    expect(selected).not.toContain("## Answer key");
+    if (closeWith === "button") await manual.getByRole("button", { name: "Close", exact: true }).click();
+    else await page.keyboard.press("Escape");
+    await expect(manual).toBeHidden();
+    await expect(copy).toBeFocused();
+  }
+});
+
+test("workflow and evaluation controls retain their selection after resizing", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#workflows");
+  const workflows = page.locator("#workflows");
+  await workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true }).press("Space");
+  await expect(workflows).toContainText("The earlier approval does not cover this issue.");
+  const evaluation = page.locator("#evaluations");
+  await evaluation.getByRole("radio", { name: "Equivalent units", exact: true }).press("Space");
+  await expect(evaluation).toContainText("No dimensional change");
+  await page.setViewportSize({ width: 1024, height: 740 });
+  await expect(workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true })).toBeChecked();
+  await expect(evaluation.getByRole("radio", { name: "Equivalent units", exact: true })).toBeChecked();
+  await expect(workflows.getByRole("heading", { name: "The earlier approval does not cover this issue." })).toBeVisible();
+});
+
+test("full review downloads reflect all six scenarios and preserve open human decisions", async ({ page }) => {
+  await page.goto("/review");
+  const groups = [
+    {
+      section: "#change-review", prefix: "xpectra-eco-17", records: 6,
+      unchanged: "T8 remains a reuse candidate for display formatting in simulation.",
+      visibleUnchanged: "Reuse candidate. Same simulation, UI build and criterion.",
+      cases: [
+        ["Lot unknown", "unknown", "Confirm the lot before reusing T3.", "No supplier lot or housing revision is recorded."],
+        ["Original housing", "original", "T3 can go to the reviewer for reuse.", "B17 received the original housing geometry."],
+        ["Changed housing", "changed", "The earlier T3 result does not cover this interface.", "B17 received the changed housing geometry."],
+      ],
+    },
+    {
+      section: "#issue-disposition", prefix: "xpectra-issue-58", records: 5,
+      unchanged: "ISSUE-58 records a 1.4 mm decorative-label offset on B17.",
+      visibleUnchanged: "1.4 mm offset on B17. Quality decision remains open.",
+      cases: [
+        ["Revised limit", "revised", "The earlier approval does not apply.", "The maximum permitted label offset is 1.0 mm."],
+        ["Original limit", "original", "The precedent can support a new review.", "The maximum offset remains 2.0 mm"],
+        ["Limit unknown", "unknown", "Find the applicable limit before deciding.", "The applicable cosmetic specification for B17 has not been supplied."],
+      ],
+    },
+  ];
+  for (const group of groups) {
+    const section = page.locator(group.section);
+    await expect(section.getByRole("radio")).toHaveCount(3);
+    await expect(section.getByRole("complementary").locator("ol > li")).toHaveCount(group.records);
+    for (const [label, id, finding, fact] of group.cases) {
+      await section.getByRole("radio", { name: label, exact: true }).press("Space");
+      await expect(section.getByRole("heading", { name: finding, exact: true })).toBeVisible();
+      await expect(section.getByRole("complementary")).toContainText(fact);
+      await expect(section.getByText(group.visibleUnchanged, { exact: true })).toBeVisible();
+      const event = page.waitForEvent("download");
+      await section.getByRole("button", { name: "Download this draft", exact: true }).click();
+      const download = await event;
+      expect(download.suggestedFilename()).toBe(`${group.prefix}-${id}.md`);
+      const contents = await readFile(await download.path(), "utf8");
+      expect(contents).toContain(`Selected scenario — ${label}`);
+      expect(contents).toContain(finding);
+      expect(contents).toContain(fact);
+      expect(contents).toContain(group.unchanged);
+      expect(contents).toContain("Illustrative expected output");
+      expect(contents).toContain("No live model was run.");
+      expect(contents).toContain("Reviewer — ____________________");
+      expect(contents).toContain("Approval — ____________________");
+      expect(contents).toContain("No release authorization is provided.");
+      expect((contents.match(/^### /gm) || []).length).toBe(group.records);
+      await expect(section.getByRole("button", { name: "Downloaded .md", exact: true })).toBeVisible();
+    }
+  }
+  await expect(page.locator("#change-review").getByRole("radio", { name: "Changed housing", exact: true })).toBeChecked();
+  await expect(page.locator("#issue-disposition").getByRole("radio", { name: "Limit unknown", exact: true })).toBeChecked();
+  const source = page.getByRole("link", { name: "Open supplier notice", exact: true });
+  await expect(source).toHaveAttribute("href", /PCN-26-268781\.pdf$/);
+  await expect(source).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expect(page).toHaveURL(/\/review$/);
+});
+
+test("the mobile menu is reachable in landscape and dismisses on Escape or outside press", async ({ page }) => {
+  await page.setViewportSize({ width: 668, height: 320 });
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Open menu" });
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await open.press("Enter");
+  const lastLink = nav.getByRole("link").last();
+  await lastLink.focus();
+  await lastLink.evaluate(link => link.scrollIntoView({ block: "nearest" }));
+  await expect(lastLink).toBeInViewport({ ratio: 0.98 });
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(open).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open.click();
+  await expect(nav).toBeVisible();
+  await page.mouse.click(5, 820);
+  await expect(nav).toBeHidden();
+  await expect(open).toHaveAttribute("aria-expanded", "false");
+});
+
+test("skip navigation and expand each FAQ using the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Skip to content" }).press("Enter");
+  await expect(page).toHaveURL(/#main-content$/);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("main :focus")).toBeVisible();
+  const questions = page.locator("#faq details");
+  await expect(questions.first()).toBeVisible();
+  for (const question of await questions.all()) {
+    const summary = question.locator("summary");
+    await summary.press("Enter");
+    const answer = question.locator("p");
+    await expect(answer).toBeVisible();
+    await expect(answer).not.toBeEmpty();
+    await summary.press("Space");
+    await expect(answer).toBeHidden();
+    await expect(summary).toBeFocused();
+  }
+});
+
+test("contact drafts and external links have safe targets without sending data", async ({ page }) => {
+  await page.goto("/");
+  const draft = page.locator('#access a[href^="mailto:"]');
+  const href = await draft.getAttribute("href");
+  const email = new URL(href!);
+  expect(email.pathname).toBe("arush@xpectraflow.com");
+  expect(email.searchParams.get("subject")).toMatch(/team/i);
+  expect(email.searchParams.get("body")).toMatch(/notify/i);
+  await expect(page.locator('footer a[href^="mailto:arush@xpectraflow.com"]')).toBeVisible();
+  await expect(page.locator('a[href="https://github.com/xpectraflow"]').first()).toBeAttached();
+  await page.goto("/example");
+  for (const [name, url] of [["ChatGPT", "https://chatgpt.com/"], ["Claude", "https://claude.ai/new"]]) {
+    const link = page.getByRole("main").getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", url);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  }
+});
+
+test("downloading the worksheet saves the nine displayed records and repeatability table", async ({ page }) => {
+  await page.goto("/example");
+  await page.getByText("Inspect the prompt", { exact: false }).click();
+  const records = page.getByRole("main").locator("dt");
+  await expect(records).toHaveCount(9);
+  const event = page.waitForEvent("download");
+  await page.locator('main a[download][href="/example/s2-review.md"]').click();
+  const download = await event;
+  expect(download.suggestedFilename()).toBe("xpectra-s2-review.md");
+  const contents = await readFile(await download.path(), "utf8");
+  for (const id of await records.allTextContents()) expect(contents).toContain(id);
+  expect(contents).toContain("## Answer key");
+  expect(contents).toContain("| Attempt | Points / 10 |");
+  await expect(page).toHaveURL(/\/example$/);
+});
+
+test("the score threshold, pending attempts, copied report and reset stay consistent", async ({ page }) => {
+  await simulateClipboard(page);
+  await page.goto("/example");
+  await page.getByText("Reveal the answer key").click();
+  const checks = page.getByRole("checkbox");
+  const score = page.locator("output");
+  const report = page.getByRole("button", { name: "Copy results" });
+  for (const check of (await checks.all()).slice(0, 8)) await check.check();
+  await expect(score).toContainText("Pending review");
+  await expect(report).toBeHidden();
+  await page.getByRole("radio", { name: "No critical errors" }).check();
+  await expect(score).toContainText("Fail · Below 9");
+  await checks.nth(8).check();
+  await expect(score).toContainText("Pass");
+  await page.getByRole("button", { name: "Next unscored attempt" }).click();
+  await expect(page.getByRole("button", { name: /Attempt 2/ })).toBeFocused();
+  await checks.first().check();
+  await report.click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  const summary = await page.evaluate(() => navigator.clipboard.readText());
+  expect(summary).toContain("Attempt 1 · Pass\n9/10 checks met\nUnchecked — Verification plan");
+  expect(summary).toContain("Attempt 2 · Pending review\n1/10 checks met");
+  expect(summary).toContain("1 of 1 completed attempts passed.");
+  await page.getByRole("button", { name: /Attempt 1/ }).click();
+  await page.getByRole("button", { name: "Reset this attempt" }).click();
+  await expect(page.locator("input:checked")).toHaveCount(0);
+  await expect(report).toBeHidden();
+  await page.getByRole("button", { name: /Attempt 2/ }).click();
+  await expect(checks.first()).toBeChecked();
+  await page.reload();
+  await page.getByText("Reveal the answer key").click();
+  await expect(page.getByRole("button", { name: /Attempt 2/ })).toContainText("0 / 10");
+  await expect(score).toContainText("Pending review");
+});
+
+const publicPages = ["/", "/review", "/evaluation", "/about", "/example", "/blog", "/blog/ai-hardware-design-review", "/blog/worst-case-tolerance-stack-up"];
+
+for (const path of publicPages) {
+  test(`content and header controls fit all target widths on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const summary of await page.locator("main details:not(dialog *) > summary").all()) {
+      await summary.click();
+    }
+    for (const width of [320, 375, 768, 980, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(() => {
+        const blocked = Array.from(document.querySelectorAll(".site-header a, .site-header button")).filter(control => {
+          const { x, y, width, height } = control.getBoundingClientRect();
+          return width && height && !control.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        });
+        return {
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          blocked: blocked.map(control => control.getAttribute("aria-label") || control.textContent),
+        };
+      }), { message: `${path} at ${width}px` }).toEqual({ overflow: 0, blocked: [] });
+    }
+  });
+}

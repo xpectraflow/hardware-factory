@@ -1,52 +1,67 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Github, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Wordmark } from "./wordmark";
 
 const links = [
-  { href: "#platform", label: "Platform" },
-  { href: "#models", label: "Models" },
-  { href: "#orchestration", label: "Orchestration" },
-  { href: "#evals", label: "Evals" },
-  { href: "#security", label: "Security" },
+  ["Workflows", "/#workflows"],
+  ["How it works", "/#how-it-works"],
+  ["Evaluation", "/evaluation"],
+  ["Company", "/about"],
+  ["Guides", "/blog"],
 ];
 
-export function Wordmark() {
-  return (
-    <a className="wordmark" href="#top" aria-label="XpectraFlow home">
-      <Image src="/xpectra-mark.svg" width={32} height={32} alt="" />
-      <span>Xpectra<span>Flow</span></span>
-    </a>
-  );
-}
-
 export function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const path = usePathname();
+  const isReview = path === "/review";
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(e: Event) {
+      if (e.target instanceof Node && !header.current?.contains(e.target)) setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={header} onClick={event => {
+      if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+    }}>
       <div className="shell nav-shell">
         <Wordmark />
-        <nav aria-label="Main navigation" id="main-nav" className={menuOpen ? "main-nav is-open" : "main-nav"} onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            setMenuOpen(false);
-            document.getElementById("menu-toggle")?.focus();
-          }
-        }}>
-          {links.map(({ href, label }) => <a href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-          <div className="mobile-actions">
-            <a href="mailto:arush@xpectraflow.com?subject=XpectraFlow%20demo" className="button secondary" onClick={() => setMenuOpen(false)}>Book demo</a>
-            <a href="#pilot" className="button primary" onClick={() => setMenuOpen(false)}>Request pilot <ArrowUpRight size={15} aria-hidden="true" /></a>
-          </div>
+        <nav aria-label="Main navigation" id="main-nav" className={open ? "main-nav is-open" : "main-nav"}>
+          {links.map(([label, href]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
         </nav>
         <div className="nav-actions">
-          <a href="mailto:arush@xpectraflow.com?subject=XpectraFlow%20demo">Book demo</a>
-          <a className="button primary nav-button" href="#pilot">Request pilot <ArrowUpRight size={15} aria-hidden="true" /></a>
+          <a href="https://github.com/xpectraflow" className="github" aria-label="Xpectra on GitHub" target="_blank" rel="noopener noreferrer">
+            <Github size={19} aria-hidden="true" />
+          </a>
+          <Link href={isReview ? "/#access" : "/review"} className="btn btn-primary nav-button">
+            {isReview ? "Product updates" : "View examples"} <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+          <button className="menu-toggle" ref={toggle} type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
+            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
         </div>
-        <button className="menu-toggle" id="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-        </button>
       </div>
     </header>
   );

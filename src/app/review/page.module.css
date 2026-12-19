@@ -1,0 +1,33 @@
+.page { padding-top: 34px; }
+.back { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); min-height: 32px; }
+.back:hover { color: var(--ink); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: clamp(40px, 6vw, 95px); align-items: center; padding-block: 52px 70px; }
+.hero h1 { font-size: clamp(42px, 5.4vw, 72px); font-weight: 530; line-height: 1.04; letter-spacing: -.055em; }
+.intro { font-size: clamp(16px, 1.45vw, 19px); line-height: 1.65; color: #aeb4b8; margin-top: 23px; max-width: 51ch; }
+.jumpLinks { display: flex; flex-wrap: wrap; gap: 10px 25px; margin-top: 25px; }
+.jumpLinks a { display: inline-flex; gap: 9px; align-items: center; min-height: 38px; color: #d5dadd; font-size: 12px; border-bottom: 1px solid #51575b; }
+.jumpLinks a:hover { color: var(--accent); border-color: var(--accent); }
+.status { border: 1px solid var(--line); border-radius: 9px; background: #0e1113; padding: 27px; }
+.statusLabel { color: #c3a78f; font: 450 10px/1.5 var(--mono); letter-spacing: .055em; text-transform: uppercase; }
+.status h2 { font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -.025em; margin-top: 13px; }
+.status p { color: #a4adb3; font-size: 13px; line-height: 1.7; margin-top: 13px; }
+.statusVersion { display: block; font: 400 10px/1.7 var(--mono); color: #909ba2; border-top: 1px solid #2b3135; padding-top: 18px; margin-top: 22px; }
+.next { border-top: 1px solid var(--line); padding-block: 65px 80px; display: flex; align-items: center; justify-content: space-between; gap: 35px; }
+.next h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; font-weight: 520; letter-spacing: -.035em; }
+.next p:last-child { max-width: 62ch; color: var(--muted); font-size: 14px; line-height: 1.7; margin-top: 15px; }
+.next > a { flex-shrink: 0; }
+@media (max-width: 850px) {
+  .hero { grid-template-columns: minmax(0,1fr); gap: 32px; padding-block: 36px 52px; }
+  .status { max-width: 600px; }
+  .hero h1 { font-size: clamp(41px, 8vw, 65px); }
+  .next { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 440px) {
+  .page { padding-top: 23px; }
+  .hero h1 { font-size: 11vw; }
+  .intro { font-size: 15px; }
+  .status { padding: 23px; }
+  .jumpLinks { gap: 8px 18px; }
+  .jumpLinks a { font-size: 11px; }
+  .next { padding-block: 48px 60px; }
+}

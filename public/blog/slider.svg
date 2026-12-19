@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" fill="none">
+  <title>Slider and spacer between fixed stops with travel gap G</title>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#909eaa" opacity=".27"/></pattern>
+    <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#191d20"/><stop offset="1" stop-color="#0c0e11"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#747c84"/><stop offset=".43" stop-color="#474f57"/><stop offset="1" stop-color="#242a31"/></linearGradient>
+    <linearGradient id="face" x2="0" y2="1"><stop stop-color="#323840"/><stop offset="1" stop-color="#111418"/></linearGradient>
+    <linearGradient id="hot" x2=".1" y2="1"><stop stop-color="#ffa16a"/><stop offset="1" stop-color="#be441b"/></linearGradient>
+    <g id="stop" stroke="#b5bdc4" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M0 175l72-55h63l-72 55Z" fill="url(#top)"/>
+      <path d="M0 175h63v90H0Z" fill="url(#face)"/>
+      <path d="M63 175l72-55v90l-72 55Z" fill="#14181c"/>
+      <ellipse cx="68" cy="146" rx="13" ry="7" fill="#0a0c0f"/><path d="M57 149q11-8 22 0" stroke="#757e84"/>
+    </g>
+  </defs>
+  <rect width="800" height="390" fill="url(#bg)"/><rect width="800" height="390" fill="url(#grid)"/>
+  <g stroke="#aeb7bf" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M55 265l72-55h614l-72 55Z" fill="url(#top)"/>
+    <path d="M55 265h614v25H55Z" fill="url(#face)"/>
+    <path d="M669 265l72-55v25l-72 55Z" fill="#17191c"/>
+    <path d="M55 277h614l72-55" stroke="#555d65"/>
+    <use href="#stop" x="85"/>
+    <use href="#stop" x="576"/>
+    <path d="M148 190l72-55h40l-72 55Z" fill="url(#hot)" stroke="#ffbc94"/>
+    <path d="M148 190h40v75h-40Z" fill="url(#hot)" stroke="#ffbc94"/>
+    <path d="M188 190l72-55h337l-72 55Z" fill="url(#top)"/>
+    <path d="M188 190h337v75H188Z" fill="url(#face)"/>
+    <path d="M525 190l51-39v75l-51 39Z" fill="#1d2124"/>
+    <path d="M240 171h310M266 151h310" stroke="#c9d1da" opacity=".55"/>
+    <g fill="#101216"><circle cx="221" cy="226" r="12"/><circle cx="492" cy="226" r="12"/></g>
+    <path d="M214 226l4-6h7l4 6-4 6h-7ZM485 226l4-6h7l4 6-4 6h-7Z" stroke="#737c82"/>
+    <path d="M525 190l51-39v114h-51Z" fill="#ff752f" fill-opacity=".22" stroke="#ff905c"/>
+    <path d="M220 111V43M648 111V43M220 63H359M508 63H648" stroke="#c0c6cb"/>
+    <path d="M220 63l12-4v8zM648 63l-12-4v8z" fill="#c0c6cb"/>
+    <path d="M168 255v79H93M525 270v73M576 270v73M525 326h51l52 0" stroke="#ff925c"/>
+    <path d="M526 326l12-4v8zM575 326l-12-4v8z" fill="#ff925c" stroke="#ff925c"/>
+  </g>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="21" text-anchor="middle">
+    <text x="434" y="70" fill="#e0e4e6">20.00 mm</text>
+    <text x="357" y="234" fill="#e1e4e7" letter-spacing="3">SLIDER</text>
+    <text x="235" y="341" fill="#ff9965">Spacer</text>
+    <text x="673" y="334" fill="#ff9965">Gap G</text>
+  </g>
+</svg>
