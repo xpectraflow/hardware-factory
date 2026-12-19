@@ -55,9 +55,9 @@ export function pageMetadata({ path, title, description, date }: PageInfo): Meta
 }
 
 export const home = {
-  title: "AI workflows for hardware engineering teams",
+  title: "AI for hardware test reports and design reviews",
   path: "/",
-  description: "Explore AI workflows for hardware teams. Inspect change reviews and issue dispositions with source records, explicit checks and downloadable example reports.",
+  description: "Xpectra is developing AI tools for hardware test reports and design reviews. Explore test run comparisons, calibration checks and engineering change examples.",
 };
 export const example = {
   title: "AI engineering evaluation with a sensor review scorecard",
@@ -71,17 +71,17 @@ export const blog = {
 };
 
 export const review = {
-  title: "Engineering change review and issue disposition examples",
+  title: "Test comparison and engineering review examples",
   path: "/review",
-  description: "Inspect two worked engineering reviews. Change a source fact, examine the affected conclusion and download a Markdown report with evidence and open decisions.",
+  description: "Compare test runs, check calibration and review design changes in three worked examples. Change a source record and download the resulting engineering report.",
 };
 export const evaluation = {
-  title: "How we plan to evaluate engineering AI workflows",
+  title: "Evaluating AI test reports and engineering reviews",
   path: "/evaluation",
-  description: "Read the evaluation method for Xpectra workflows, including source checks, critical errors, comparison baselines and total engineering review effort.",
+  description: "How Xpectra plans to check calibration, units, revisions and engineering conclusions, then measure the time spent preparing, correcting and reviewing a report.",
 };
 export const about = {
-  title: "About Xpectra and our hardware workflow approach",
+  title: "About Xpectra and our hardware engineering tools",
   path: "/about",
-  description: "Learn about Xpectra, our engineering-data background and our planned AI workflows for US commercial hardware teams. See product status and data-handling boundaries.",
+  description: "Xpectra is developing AI tools for hardware test analysis and engineering reviews. Read about our earlier test-data software, product stage and planned setup.",
 };

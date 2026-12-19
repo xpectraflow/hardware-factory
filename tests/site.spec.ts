@@ -16,38 +16,41 @@ async function enableClipboard(page: Page, browserName: string) {
   });
 }
 
-test("the homepage preview changes the seating conclusion and preserves display evidence", async ({ page }) => {
+test("the homepage preview checks calibration and preserves the test setup", async ({ page }) => {
   await page.goto("/");
-  const preview = page.getByRole("article", { name: "Can we reuse the earlier test?" });
+  const preview = page.getByRole("article", { name: "What changed between these runs?" });
   await expect(preview.getByRole("radio")).toHaveCount(3);
-  const stable = "Reuse candidate. Same simulation, UI build and criterion.";
+  const stable = "PS-17 · HW C · FW 1.3 · FX-2. Same load and sampling window.";
   for (const [scenario, finding] of [
-    ["Lot unknown", "Confirm the lot before reusing T3."],
-    ["Original housing", "T3 can go to the reviewer for reuse."],
-    ["Changed housing", "The earlier T3 result does not cover this interface."],
+    ["Calibration missing", "RUN-42 pressure remains unresolved."],
+    ["Same calibration", "Pressure change is +2 kPa (+10%)."],
+    ["Revised calibration", "Pressure change is +24 kPa (+120%)."],
   ]) {
     const choice = preview.getByRole("radio", { name: scenario, exact: true });
     await choice.press("Space");
     await expect(choice).toBeChecked();
     await expect(preview.getByRole("heading", { name: finding, exact: true })).toBeVisible();
     await expect(preview.getByText(stable, { exact: true })).toBeVisible();
-    await expect(preview).toContainText("Human decision pending");
+    await expect(preview).toContainText("Test-owner review pending");
   }
-  await preview.getByRole("radio", { name: "Changed housing", exact: true }).focus();
+  await preview.getByRole("radio", { name: "Revised calibration", exact: true }).focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(preview.getByRole("radio", { name: "Original housing", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "T3 can go to the reviewer for reuse.", exact: true })).toBeVisible();
+  await expect(preview.getByRole("radio", { name: "Same calibration", exact: true })).toBeChecked();
+  await expect(preview.getByRole("heading", { name: "Pressure change is +2 kPa (+10%).", exact: true })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(preview.getByRole("radio", { name: "Lot unknown", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "Confirm the lot before reusing T3.", exact: true })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Inspect the records" })).toHaveAttribute("href", "/review#change-review");
+  await expect(preview.getByRole("radio", { name: "Calibration missing", exact: true })).toBeChecked();
+  await expect(preview.getByRole("heading", { name: "RUN-42 pressure remains unresolved.", exact: true })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Inspect the records" })).toHaveAttribute("href", "/review#test-comparison");
   await expect(page.getByText("Predefined example · No live model run", { exact: true })).toBeVisible();
 });
 
 test("workflow selection shows the records, draft and human decision for each job", async ({ page }) => {
   await page.goto("/#workflows");
   const workflows = page.locator("#workflows");
-  await expect(workflows.getByRole("radio")).toHaveCount(2);
+  await expect(workflows.getByRole("radio")).toHaveCount(3);
+  await expect(workflows.getByRole("radio", { name: "Test run comparison", exact: true })).toBeChecked();
+  await expect(workflows).toContainText("Confirm the calibration before comparing pressure.");
+  await expect(workflows.getByRole("link", { name: "Inspect the test comparison" })).toHaveAttribute("href", "/review#test-comparison");
   await workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true }).press("Space");
   await expect(workflows.getByRole("heading", { name: "The earlier approval does not cover this issue." })).toBeVisible();
   await expect(workflows).toContainText("ISSUE-58");
@@ -76,7 +79,7 @@ test("evaluation cases distinguish a changed limit, equivalent units and missing
     await expect(evaluation.getByRole("heading", { name: decision, exact: true })).toBeVisible();
     await expect(evaluation).toContainText(evidence);
     await expect(evaluation).toContainText("Expected behavior");
-    await expect(evaluation).toContainText("Failure to catch");
+    await expect(evaluation).toContainText("Incorrect conclusion");
   }
   await expect(evaluation).toContainText("Evaluation results have not yet been published.");
   await expect(evaluation).toContainText("No model is running here.");

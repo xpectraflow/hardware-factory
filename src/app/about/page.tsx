@@ -19,14 +19,14 @@ export default function AboutPage() {
         <header className={styles.hero}>
           <div>
             <p className="eyebrow">About Xpectra</p>
-            <h1>Building AI workflows for hardware teams.</h1>
-            <p className={styles.lead}>Xpectra is a product of Spandra Labs Private Limited, based in India. We’re developing workflow software for US civilian commercial hardware teams.</p>
+            <h1>Building AI for hardware engineering.</h1>
+            <p className={styles.lead}>Xpectra is a product of Spandra Labs Private Limited, based in India. We’re developing software to help US civilian commercial hardware teams prepare test reports, review changes and investigate recurring issues.</p>
           </div>
           <dl className={styles.companyFacts}>
             <div><dt>Company</dt><dd>Spandra Labs Private Limited</dd></div>
             <div><dt>Product</dt><dd>Xpectra</dd></div>
             <div><dt>Current stage</dt><dd><span className={styles.dot} aria-hidden="true" />Product preview</dd></div>
-            <div><dt>First workflows</dt><dd>Engineering change review<br />Recurring issue disposition</dd></div>
+            <div><dt>Initial focus</dt><dd>Test reports<br />Change reviews<br />Issue investigation</dd></div>
           </dl>
         </header>
 
@@ -52,18 +52,19 @@ export default function AboutPage() {
               <a href="https://github.com/xpectraflow/xpectra-client" target="_blank" rel="noopener noreferrer">Inspect the repository <ArrowUpRight size={16} aria-hidden="true" /></a>
             </article>
           </div>
-          <p className={styles.note}>These repositories document earlier engineering work. Customer outcomes for the new workflow product will be published only when measured and confirmed.</p>
+          <p className={styles.note}>These repositories document earlier engineering work. The new product is at the preview stage. We have not measured customer time savings or completed a model benchmark.</p>
         </section>
 
         <section className={`${styles.section} ${styles.split}`} aria-labelledby="building-title">
           <div className={styles.sectionIntro}>
             <p className="eyebrow">The work ahead</p>
-            <h2 id="building-title">From supplied records to an engineering decision.</h2>
-            <p>The planned product combines source references, executable checks and model assistance to prepare an editable artifact. An engineer checks the reasoning and owns the decision.</p>
+            <h2 id="building-title">From test records to a report you can check.</h2>
+            <p>For a test comparison, you would supply exported logs, test setup, hardware and firmware revisions, calibration information and acceptance criteria. The planned output is an editable report that compares runs, references the source records and lists unresolved items.</p>
+            <p>Scripts and calculations would check units, calibration status, sample rates and supplied limits. A model would draft the narrative. An engineer would verify the calculations and conclusions before approving the report. Existing analysis scripts and data acquisition tools would stay in place.</p>
           </div>
           <div className={styles.stageList}>
-            <div><span>Available now</span><h3>Examples you can inspect</h3><p>Explore fictional change reviews and issue dispositions, download their expected outputs, and work through the sensor scorecard.</p><Link href="/review">Inspect example reviews <ArrowRight size={16} aria-hidden="true" /></Link></div>
-            <div><span>In development</span><h3>A maintained workflow package</h3><p>Delivery inside a customer’s approved assistant is planned. Supported environments, file formats and setup steps will be published after testing.</p><Link href="/evaluation">Read the evaluation method <ArrowRight size={16} aria-hidden="true" /></Link></div>
+            <div><span>Available now</span><h3>Three examples. Nine scenarios.</h3><p>Inspect a test comparison, a change review and an issue disposition using fictional records. Each scenario has an expected report you can download and edit.</p><Link href="/review#test-comparison">Inspect the test comparison <ArrowRight size={16} aria-hidden="true" /></Link></div>
+            <div><span>In development</span><h3>Reports built from your engineering records</h3><p>We plan to test the approach against an engineer’s existing process and an experienced assistant user. Supported formats, assistant environments and setup steps will be published after testing. Live connections to engineering systems are not part of the current preview.</p><Link href="/evaluation">Read the evaluation method <ArrowRight size={16} aria-hidden="true" /></Link></div>
           </div>
         </section>
 
@@ -80,7 +81,7 @@ export default function AboutPage() {
           </div>
           <div className={styles.futureData}>
             <span>Planned product delivery</span>
-            <p>A workflow package running in an approved assistant would use that provider’s processing environment. Its permissions, scripts, external connections and data handling will need testing before release. This is a proposed delivery model.</p>
+            <p>The planned product would work through a team’s approved assistant, whose provider would process the supplied records. Permissions, scripts, external connections and data handling will need testing before release. This is a proposed delivery model.</p>
           </div>
         </section>
 
@@ -90,15 +91,15 @@ export default function AboutPage() {
             <h2 id="teams-title">US commercial product teams with recurring engineering work.</h2>
           </div>
           <div className={styles.bodyCopy}>
-            <p>Our initial focus is appliances, beverage equipment, connected consumer products and ordinary commercial equipment. The intended users prepare change reviews, resolve recurring issues and share evidence with another engineering discipline.</p>
+            <p>Our initial focus is appliances, beverage equipment, connected consumer products and ordinary commercial equipment. The intended users compare test runs, prepare reports, review hardware or firmware changes and investigate issues across engineering disciplines.</p>
             <p>We are based in India. The initial offer excludes defense, aerospace, controlled and mixed-use programs. Those boundaries describe our intended service scope and provide no legal determination about a customer or its data.</p>
           </div>
         </section>
 
         <section className={styles.contact} aria-labelledby="contact-title">
-          <div><p className="eyebrow">Business inquiries</p><h2 id="contact-title">Talk to Xpectra.</h2><p>Tell us your company, team role and the type of review you repeat. Please leave out project details and technical attachments.</p></div>
+          <div><p className="eyebrow">Business inquiries</p><h2 id="contact-title">What engineering task does your team repeat?</h2><p>Tell us your company, team role and whether the recurring work is a test report, change review or issue investigation. Please leave out project details and technical attachments.</p></div>
           <div className={styles.contactLinks}>
-            <a className="btn btn-primary" href="mailto:arush@xpectraflow.com?subject=Xpectra%20business%20inquiry">Email Xpectra <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className="btn btn-primary" href="mailto:arush@xpectraflow.com?subject=Discuss%20a%20recurring%20engineering%20task">Discuss an engineering task <ArrowUpRight size={16} aria-hidden="true" /></a>
             <a className={styles.email} href="mailto:arush@xpectraflow.com">arush@xpectraflow.com</a>
             <a className={styles.github} href="https://github.com/xpectraflow" target="_blank" rel="noopener noreferrer"><Github size={16} aria-hidden="true" />Xpectra on GitHub</a>
           </div>

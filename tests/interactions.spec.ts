@@ -159,8 +159,9 @@ test("contact drafts and external links have safe targets without sending data",
   const href = await draft.getAttribute("href");
   const email = new URL(href!);
   expect(email.pathname).toBe("arush@xpectraflow.com");
-  expect(email.searchParams.get("subject")).toMatch(/team/i);
-  expect(email.searchParams.get("body")).toMatch(/notify/i);
+  expect(email.searchParams.get("subject")).toMatch(/engineering task/i);
+  expect(email.searchParams.get("body")).toMatch(/Team role:/);
+  expect(email.searchParams.get("body")).toMatch(/do not attach technical files/i);
   await expect(page.locator('footer a[href^="mailto:arush@xpectraflow.com"]')).toBeVisible();
   await expect(page.locator('a[href="https://github.com/xpectraflow"]').first()).toBeAttached();
   await page.goto("/example");

@@ -56,7 +56,7 @@ export function SiteHeader() {
             <Github size={19} aria-hidden="true" />
           </a>
           <Link href={isReview ? "/#access" : "/review"} className="btn btn-primary nav-button">
-            {isReview ? "Product updates" : "View examples"} <ArrowUpRight size={16} aria-hidden="true" />
+            {isReview ? "For your team" : "View examples"} <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <button className="menu-toggle" ref={toggle} type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
             {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}

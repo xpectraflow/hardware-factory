@@ -7,12 +7,31 @@ import styles from "./workflow-explorer.module.css";
 
 const examples = [
   {
+    name: "Test run comparison",
+    question: "Can these two runs be compared?",
+    inputs: [
+      ["Baseline run", "RUN-41 records 2.0 V, converted to 20 kPa with CAL-A.", "RUN-41 · CAL-A"],
+      ["Latest run", "RUN-42 records 2.2 V. Its calibration record is missing.", "RUN-42"],
+      ["Test setup", "The run records identify the hardware, firmware and matched test conditions.", "CONFIG-41-42"],
+    ],
+    document: "Test comparison report",
+    documentId: "RUN-41 / RUN-42 · DRAFT",
+    status: "Calibration missing",
+    finding: "Confirm the calibration before comparing pressure.",
+    explanation: "The voltage changed from 2.0 V to 2.2 V. Without the calibration that applies to RUN-42, the report cannot calculate its pressure or the pressure difference.",
+    action: "The test engineer supplies the applicable calibration record, checks the conversion and reviews the comparison.",
+    retained: "The original voltage readings remain in the report. A difference between runs does not establish a root cause.",
+    href: "/review#test-comparison",
+    link: "Inspect the test comparison",
+  },
+  {
     name: "Engineering change review",
     question: "Does the old test cover the new build?",
     inputs: [
       ["Supplier change", "The connector housing geometry changed.", "PCN-26-268781"],
       ["Previous test", "T3 passed on the original housing.", "TEST-16 · row 3"],
       ["Current build", "B17 uses the same part number. Its lot is unknown.", "RCV-17 · line 3"],
+      ["Separate display check", "T8 passed in simulation. The UI build, inputs, environment and criterion are unchanged.", "TEST-16 · row 8; PLAN-4"],
     ],
     document: "Change review attachment",
     documentId: "ECO-17 / DRAFT",
@@ -54,10 +73,10 @@ export function WorkflowExplorer() {
       <div className="shell">
         <div className={styles.heading}>
           <div>
-            <p className="eyebrow">Workflow examples</p>
-            <h2 id="workflow-title" className="section-title">Review the change.<br />Resolve the issue.</h2>
+            <p className="eyebrow">Engineering examples</p>
+            <h2 id="workflow-title" className="section-title">What changed?<br />Which results still apply?</h2>
           </div>
-          <p className="section-copy">See the records behind a decision, the finding they support, and what the next reviewer still needs to decide.</p>
+          <p className="section-copy">Follow a result back to its test run, calibration and build revision. Each example shows the source records, the calculation or comparison, and the question left for the engineer.</p>
         </div>
 
         <fieldset className={styles.selector}>
@@ -114,9 +133,9 @@ export function WorkflowExplorer() {
         <p className={styles.caption}>Illustrative expected outputs using fictional engineering records. Each full example lets you change a fact and download the resulting review.</p>
 
         <div className={styles.planned}>
-          <div><span className={styles.label}>Planned workflows</span><p>Built around the same records and review process.</p></div>
-          <div><h3>Supplier handoff</h3><p>Changed requirements, supplier questions and missing evidence.</p></div>
-          <div><h3>Verification preparation</h3><p>Test conditions, acceptance criteria and gaps in measured results.</p></div>
+          <div><span className={styles.label}>Planned workflows</span><p>Other recurring jobs we’re designing for.</p></div>
+          <div><h3>Failure investigation</h3><p>Organize device logs, firmware versions and test observations into an incident timeline. Give the debugging engineer the gaps and checks still needed to isolate the fault.</p></div>
+          <div><h3>Test preparation</h3><p>Draft a test checklist from the current requirements: setup, measurements, acceptance criteria and records the validation engineer needs to capture.</p></div>
         </div>
       </div>
     </section>

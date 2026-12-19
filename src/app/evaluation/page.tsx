@@ -9,32 +9,33 @@ export const metadata = pageMetadata(page);
 const cases = [
   {
     number: "01",
-    title: "The evidence still applies",
-    body: "The relevant configuration, conditions and limits are unchanged. Identify what supports reuse and leave the decision with the reviewer.",
+    title: "The test setup still matches",
+    body: "The relevant hardware revision, firmware, fixture, conditions and limits are unchanged. Identify which results can support the current review.",
     avoid: "Avoid unnecessary testing.",
   },
   {
     number: "02",
-    title: "A consequential fact changed",
-    body: "A revised limit, different build or changed interface makes an earlier conclusion insufficient. Point to the exact difference and the affected claim.",
+    title: "The revision or calibration changed",
+    body: "A different calibration coefficient changes the converted result. A revised requirement or interface can change whether an earlier test applies. Identify the specific effect.",
     avoid: "Avoid carrying forward an unsupported pass.",
   },
   {
     number: "03",
-    title: "A necessary fact is missing",
-    body: "The supplied records omit the lot, fixture, applicable requirement or approval. Ask for the fact that would settle the question.",
+    title: "The run record is incomplete",
+    body: "The supplied records omit the calibration, fixture, lot or applicable requirement. Name the missing record and the conclusion that cannot yet be made.",
     avoid: "Avoid guessing or reopening everything.",
   },
 ];
 
 const baselines = [
-  ["The team’s workbook", "An engineer uses their current spreadsheet process, including the checks they already maintain."],
+  ["The team’s current analysis", "An engineer uses their existing spreadsheet, Python or MATLAB scripts, including the checks they already maintain."],
   ["An experienced assistant user", "An engineer uses the same approved model, their saved instructions, scripts and available tools."],
   ["The checks without AI", "The same supported rules run on the supplied records, showing whether model assistance adds value."],
-  ["The Xpectra workflow", "The proposed package uses the same source information and produces an artifact for a second engineer to review."],
+  ["The Xpectra tools", "The planned tools use the same test records and prepare a report for a second engineer to review."],
 ];
 
 const rubric = [
+  ["Units and calibration", "Converted values use the calibration that applies to that sensor and run. Raw readings remain visible.", "A coefficient is guessed, a unit is changed incorrectly or a calibration is applied to the wrong run."],
   ["Applicable evidence", "Sources identify the relevant build, revision and conditions.", "A prior pass is reused despite a conflict or missing fact."],
   ["Source support", "Each material conclusion points to the supplied page or record.", "A citation is invented or does not support the claim."],
   ["Issue disposition", "A precedent is checked against the current requirement and context.", "An old approval is copied, a waiver invented or an issue closed automatically."],
@@ -58,7 +59,7 @@ export default function EvaluationPage() {
           <div>
             <p className="eyebrow">Evaluation method</p>
             <h1>Measure the complete engineering task.</h1>
-            <p className={styles.lead}>A draft still needs checking, correction and a reviewer’s decision. Our planned evaluation measures that whole process.</p>
+            <p className={styles.lead}>Count the time spent finding test records, checking calculations, correcting the draft and reviewing the report. Our planned evaluation measures that whole job.</p>
             <Link href="/review" className="btn btn-primary">Inspect an example <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
           <aside className={styles.status} aria-label="Current evaluation status">
@@ -113,7 +114,7 @@ export default function EvaluationPage() {
           </div>
           <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Evaluation rubric, scroll horizontally on a narrow screen">
             <table className={styles.table}>
-              <thead><tr><th scope="col">Check</th><th scope="col">Expected behavior</th><th scope="col">Failure to record</th></tr></thead>
+              <thead><tr><th scope="col">Check</th><th scope="col">Expected behavior</th><th scope="col">Error to record</th></tr></thead>
               <tbody>{rubric.map(([check, expected, failure]) => <tr key={check}><th scope="row">{check}</th><td>{expected}</td><td>{failure}</td></tr>)}</tbody>
             </table>
           </div>
@@ -122,15 +123,15 @@ export default function EvaluationPage() {
 
         <section className={styles.section} aria-labelledby="time-title">
           <div className={styles.sectionIntro}>
-            <p className="eyebrow">Time to an accepted artifact</p>
+            <p className="eyebrow">Time to a reviewed report</p>
             <h2 id="time-title">Count every person’s effort.</h2>
             <p>Record time through acceptance, including corrections and abandoned attempts. Track waiting time separately from work performed.</p>
           </div>
           <ol className={styles.timeSteps}>
-            <li><span>01</span><h3>Prepare</h3><p>Find records and correct extracted fields.</p></li>
-            <li><span>02</span><h3>Draft</h3><p>Produce and edit the proposed artifact.</p></li>
-            <li><span>03</span><h3>Review</h3><p>Check sources, assumptions and decisions.</p></li>
-            <li><span>04</span><h3>Rework</h3><p>Resolve feedback and hand over the result.</p></li>
+            <li><span>01</span><h3>Prepare</h3><p>Find logs, revisions and test conditions. Correct extracted fields.</p></li>
+            <li><span>02</span><h3>Draft</h3><p>Compare results and write the test report or change review.</p></li>
+            <li><span>03</span><h3>Review</h3><p>Check units, calculations, calibration and conclusions.</p></li>
+            <li><span>04</span><h3>Rework</h3><p>Resolve reviewer comments and record any remaining questions.</p></li>
           </ol>
           <div className={styles.timeTotal}><span>Total person-minutes</span><p>Preparation + authoring + review + rework</p></div>
         </section>
