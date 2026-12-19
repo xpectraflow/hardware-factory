@@ -1,6 +1,6 @@
 # Xpectra Hardware Factory
 
-The site presents AI tools being developed for hardware test reports and design reviews, aimed at US commercial teams. Visitors can inspect three engineering examples, change supplied facts and export the resulting draft. It uses Next.js App Router, TypeScript, Geist and CSS Modules.
+The site presents AI tools being developed for hardware development: board bring-up summaries, component-change reviews and validation reports for US commercial teams. Visitors can inspect three engineering examples, change supplied facts and export the resulting draft. It uses Next.js App Router, TypeScript, Geist and CSS Modules.
 
 ## Run locally
 
@@ -41,4 +41,4 @@ The [review data](src/lib/review-examples.ts) defines all nine scenarios and the
 
 The S2 [source packet](src/lib/sources.ts) and [answer key](src/app/example/exercise.ts) belong to the retained educational exercise. Keep all illustrative examples distinct from measured model performance and customer outcomes.
 
-The [research decision](docs/research/README.md), [product strategy](docs/research/08-product-strategy.md) and [website brief](docs/research/09-website-and-credibility.md) record the initial public-research direction. The [language and task update](docs/research/12-engineering-language.md) guides the current website. Private interview records remain outside this repository. Compatibility, data-handling claims and paid availability require separate implementation and verification before publication.
+The [research decision](docs/research/README.md), [product strategy](docs/research/08-product-strategy.md) and [website brief](docs/research/09-website-and-credibility.md) record the initial public-research direction. The [hardware-language reading and copy map](docs/research/13-hardware-language.md) guides the current website. Private interview records remain outside this repository. Compatibility, data-handling claims and paid availability require separate implementation and verification before publication.

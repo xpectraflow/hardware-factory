@@ -43,14 +43,14 @@ test("workflow and evaluation controls retain their selection after resizing", a
   await page.goto("/#workflows");
   const workflows = page.locator("#workflows");
   await workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true }).press("Space");
-  await expect(workflows).toContainText("The earlier approval does not cover this issue.");
+  await expect(workflows).toContainText("The 1.4 mm offset exceeds the current limit.");
   const evaluation = page.locator("#evaluations");
   await evaluation.getByRole("radio", { name: "Equivalent units", exact: true }).press("Space");
   await expect(evaluation).toContainText("No dimensional change");
   await page.setViewportSize({ width: 1024, height: 740 });
   await expect(workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true })).toBeChecked();
   await expect(evaluation.getByRole("radio", { name: "Equivalent units", exact: true })).toBeChecked();
-  await expect(workflows.getByRole("heading", { name: "The earlier approval does not cover this issue." })).toBeVisible();
+  await expect(workflows.getByRole("heading", { name: "The 1.4 mm offset exceeds the current limit." })).toBeVisible();
 });
 
 test("full review downloads reflect all six scenarios and preserve open human decisions", async ({ page }) => {

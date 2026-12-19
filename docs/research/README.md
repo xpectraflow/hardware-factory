@@ -57,10 +57,11 @@ Expand into supplier handoffs and verification preparation only after the same c
 
 **Research files**
 
+- [Hardware language and landing-page changes](13-hardware-language.md), supported by [practitioner blogs](13a-hardware-practitioner-blogs.md), [hardware newsletters](13b-hardware-newsletters.md) and [engineering questions](13c-hardware-questions.md). This later copy pass broadens the headline to hardware development and names bring-up, component-change and validation work. It adds no customer or capability claims.
 - [Reddit engineering discussions](01-reddit-engineers.md) and [purchasing and engineering-change discussions](01b-purchasing-and-change.md).
 - [Engineer writing, interviews and YouTube evidence](02-engineer-writing-and-video.md).
 - [Alumni discovery method](03-alumni-discovery.md), [303-company founder inventory](alumni-candidates.csv), [company-by-company website review](04-company-websites.md), [sortable website evidence](website-review.csv) and [website lessons](04-website-lessons.md).
 - [Competitive challenge](05-competitive-challenge.md), [worked proof cases](06-proof-cases.md) and [buyers, pricing and claim substantiation](07-buyers-and-proof.md).
 - [Product, delivery and expansion strategy](08-product-strategy.md) and [website and credibility plan](09-website-and-credibility.md).
 
-**How to read this folder.** Source observations, our interpretations and proposed experiments are identified separately. Original pages can change. The resumed audit checked counts and selected original sources, with access limits recorded in the relevant files. The main recommendation here and in file 08 supersedes the earlier prompt-led launch plan and the interrupted offline-only proposal. Earlier folders remain available as historical research. This continuation changes research documents only. No outreach, customer trial, product benchmark, website deployment or paid transaction was performed.
+**How to read this folder.** Source observations, our interpretations and proposed experiments are identified separately. Original pages can change. The resumed audit checked counts and selected original sources, with access limits recorded in the relevant files. The main recommendation here and in file 08 supersedes the earlier prompt-led launch plan and the interrupted offline-only proposal. Earlier folders remain available as historical research. Subsequent implementation and copy passes are documented in files 10–13; this strategy document does not establish customer use, completed benchmarks or paid validation.

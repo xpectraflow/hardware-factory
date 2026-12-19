@@ -20,13 +20,13 @@ export default function AboutPage() {
           <div>
             <p className="eyebrow">About Xpectra</p>
             <h1>Building AI for hardware engineering.</h1>
-            <p className={styles.lead}>Xpectra is a product of Spandra Labs Private Limited, based in India. We’re developing software to help US civilian commercial hardware teams prepare test reports, review changes and investigate recurring issues.</p>
+            <p className={styles.lead}>Xpectra is a product of Spandra Labs Private Limited, based in India. We’re building AI tools for US civilian commercial hardware teams: documenting board bring-up, reviewing component changes and preparing validation reports.</p>
           </div>
           <dl className={styles.companyFacts}>
             <div><dt>Company</dt><dd>Spandra Labs Private Limited</dd></div>
             <div><dt>Product</dt><dd>Xpectra</dd></div>
             <div><dt>Current stage</dt><dd><span className={styles.dot} aria-hidden="true" />Product preview</dd></div>
-            <div><dt>Initial focus</dt><dd>Test reports<br />Change reviews<br />Issue investigation</dd></div>
+            <div><dt>Planned engineering work</dt><dd>Bring-up summaries<br />Change reviews<br />Validation reports</dd></div>
           </dl>
         </header>
 
@@ -58,13 +58,13 @@ export default function AboutPage() {
         <section className={`${styles.section} ${styles.split}`} aria-labelledby="building-title">
           <div className={styles.sectionIntro}>
             <p className="eyebrow">The work ahead</p>
-            <h2 id="building-title">From test records to a report you can check.</h2>
+            <h2 id="building-title">Keep the tested build and setup with the result.</h2>
             <p>For a test comparison, you would supply exported logs, test setup, hardware and firmware revisions, calibration information and acceptance criteria. The planned output is an editable report that compares runs, references the source records and lists unresolved items.</p>
             <p>Scripts and calculations would check units, calibration status, sample rates and supplied limits. A model would draft the narrative. An engineer would verify the calculations and conclusions before approving the report. Existing analysis scripts and data acquisition tools would stay in place.</p>
           </div>
           <div className={styles.stageList}>
             <div><span>Available now</span><h3>Three examples. Nine scenarios.</h3><p>Inspect a test comparison, a change review and an issue disposition using fictional records. Each scenario has an expected report you can download and edit.</p><Link href="/review#test-comparison">Inspect the test comparison <ArrowRight size={16} aria-hidden="true" /></Link></div>
-            <div><span>In development</span><h3>Reports built from your engineering records</h3><p>We plan to test the approach against an engineer’s existing process and an experienced assistant user. Supported formats, assistant environments and setup steps will be published after testing. Live connections to engineering systems are not part of the current preview.</p><Link href="/evaluation">Read the evaluation method <ArrowRight size={16} aria-hidden="true" /></Link></div>
+            <div><span>In development</span><h3>Bring-up notes, change reviews and test reports</h3><p>Planned tools would organize reproduction steps, compare supplied change records and prepare reports from test results. We will compare them with an engineer’s existing process and an experienced assistant user. Supported formats, assistant environments and setup steps will be published after testing.</p><Link href="/evaluation">Read the evaluation method <ArrowRight size={16} aria-hidden="true" /></Link></div>
           </div>
         </section>
 
@@ -91,7 +91,7 @@ export default function AboutPage() {
             <h2 id="teams-title">US commercial product teams with recurring engineering work.</h2>
           </div>
           <div className={styles.bodyCopy}>
-            <p>Our initial focus is appliances, beverage equipment, connected consumer products and ordinary commercial equipment. The intended users compare test runs, prepare reports, review hardware or firmware changes and investigate issues across engineering disciplines.</p>
+            <p>Our initial focus is appliances, beverage equipment, connected consumer products and ordinary commercial equipment. The intended users work across electrical, mechanical, firmware and test engineering: recording bring-up findings, reviewing substitutions, comparing test runs and checking changes before the next build.</p>
             <p>We are based in India. The initial offer excludes defense, aerospace, controlled and mixed-use programs. Those boundaries describe our intended service scope and provide no legal determination about a customer or its data.</p>
           </div>
         </section>

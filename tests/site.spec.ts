@@ -52,7 +52,7 @@ test("workflow selection shows the records, draft and human decision for each jo
   await expect(workflows).toContainText("Confirm the calibration before comparing pressure.");
   await expect(workflows.getByRole("link", { name: "Inspect the test comparison" })).toHaveAttribute("href", "/review#test-comparison");
   await workflows.getByRole("radio", { name: "Recurring issue disposition", exact: true }).press("Space");
-  await expect(workflows.getByRole("heading", { name: "The earlier approval does not cover this issue." })).toBeVisible();
+  await expect(workflows.getByRole("heading", { name: "The 1.4 mm offset exceeds the current limit." })).toBeVisible();
   await expect(workflows).toContainText("ISSUE-58");
   await expect(workflows).toContainText("SPEC-7");
   await expect(workflows).toContainText("Approval, waiver and closure remain open.");
