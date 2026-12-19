@@ -58,7 +58,7 @@
   top: calc(50% + var(--label-y));
   height: 32px;
   transform: translateY(-68%);
-  font: 450 clamp(10px, .84vw, 12px)/1 var(--mono);
+  font: 450 clamp(12px, .84vw, 12px)/1 var(--mono);
   color: #bbbdbf;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -93,6 +93,6 @@
 .close { position: absolute; top: 12px; right: 12px; background: transparent; border: 0; width: 40px; height: 40px; display: grid; place-items: center; }
 @media(max-width: 500px) {
   .pin { width: 20px; height: 20px; }
-  .label { font-size: 9px; }
+  .label { font-size: 12px; }
   .callout:last-of-type .label { margin-left: -9px; }
 }

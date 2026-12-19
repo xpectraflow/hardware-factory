@@ -1,4 +1,4 @@
-import { absolute, blog, example, home, review, evaluation, about } from "@/lib/site";
+import { absolute, blog, example, home, review, evaluation, about, privacy, terms } from "@/lib/site";
 import { posts } from "@/lib/posts";
 
 export function GET() {
@@ -6,9 +6,9 @@ export function GET() {
   const content = [
     "# Xpectra",
     "",
-    "> Xpectra is building AI tools for hardware development: bring-up, engineering change reviews and verification. Spandra Labs Private Limited operates Xpectra from India for US civilian commercial hardware teams.",
+    "> Xpectra drafts the engineering reviews hardware teams repeat: ECOs, test-run comparisons and recurring-issue dispositions. Spandra Labs Private Limited, founded by Arush Kumar Singh, operates Xpectra from India for US civilian commercial hardware teams.",
     "",
-    "The current website is a product preview with three interactive examples and nine predefined scenarios: test run comparison, engineering change review and recurring issue disposition. The calibration example preserves supplied mean voltages and checks which conversion applies. The change review cites a public supplier notice alongside fictional project records. No live model runs, project uploads, published model benchmarks, measured savings or customer outcomes are offered here. Team tools are planned and are not for sale. Delivery through an approved assistant is planned; compatibility still needs testing.",
+    "The website is a product preview with three worked examples and nine scenarios: test-run comparison, engineering change review and recurring issue disposition. Each example has fictional records, a downloadable expected draft and a prompt visitors can paste into ChatGPT or Claude. The change review cites a public TE Connectivity supplier notice. The site runs no model itself and publishes no benchmarks, measured savings or customer outcomes. Design partners can request one review drafted from records they are cleared to share, under NDA.",
     "",
     "## Workflows and evaluation",
     link(home),
@@ -16,6 +16,8 @@ export function GET() {
     link(evaluation),
     link(about),
     link(example),
+    link(privacy),
+    link(terms),
     `- [S2 sensor review worksheet](${absolute("/example/s2-review.md")}) — Educational exercise with the answer key and three-attempt scorecard.`,
     "",
     "## Engineering guides",

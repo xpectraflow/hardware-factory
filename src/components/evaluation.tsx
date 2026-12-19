@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Minus, X } from "lucide-react";
+import { ArrowRight, Check, Minus, X } from "lucide-react";
 import styles from "./evaluation.module.css";
 
 const checks = [
@@ -41,18 +41,18 @@ export function Evaluation() {
     <section id="evaluations" className={`section ${styles.evaluation}`} aria-labelledby="evaluation-title">
       <div className={`shell ${styles.layout}`}>
         <div className={styles.intro}>
-          <p className="eyebrow">Planned evaluations</p>
+          <p className="eyebrow">Evaluation</p>
           <h2 id="evaluation-title" className="section-title">Check the rev.<br />Check the result.</h2>
           <p className="section-copy">Revisions. Units. Fixtures. Three checks before reusing a pass.</p>
           <div className={styles.links}>
-            <Link className={styles.link} href="/evaluation">Evaluation method<ArrowUpRight size={16} aria-hidden="true" /></Link>
-            <Link className={styles.secondaryLink} href="/example">Sensor scorecard<ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link className={styles.link} href="/evaluation">Evaluation method<ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className={styles.secondaryLink} href="/example">Sensor scorecard<ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
           <p className={styles.notice}>No published results yet.</p>
         </div>
 
         <div className={styles.instrument}>
-          <div className={styles.heading}><span>Acceptance cases</span><span>Illustrative</span></div>
+          <div className={styles.heading}><span>Acceptance cases</span><span>3 cases</span></div>
           <fieldset className={styles.selector}>
             <legend className="sr-only">Choose an evaluation case</legend>
             {checks.map((check, index) => (
@@ -69,6 +69,7 @@ export function Evaluation() {
             ))}
           </fieldset>
           <div id={`${group}-case`} className={styles.case} aria-live="polite" aria-atomic="true">
+            <div key={selected.label} className={styles.enter}>
             <p className={styles.reference}>{selected.reference}</p>
             <h3>{selected.decision}</h3>
             <p className={styles.supplied}>{selected.supplied}</p>
@@ -80,8 +81,9 @@ export function Evaluation() {
               <p><X size={15} aria-hidden="true" />Incorrect</p>
               <p>{selected.reject}</p>
             </div>
+            </div>
           </div>
-          <div className={styles.footer}><Minus size={13} aria-hidden="true" /><span>Preset example · No live model</span></div>
+          <div className={styles.footer}><Minus size={13} aria-hidden="true" /><span>Expected vs incorrect answer, per case</span></div>
         </div>
       </div>
     </section>

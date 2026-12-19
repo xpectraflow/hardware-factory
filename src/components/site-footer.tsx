@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="footer-columns">
           <div>
             <Wordmark />
-            <p>AI for hardware development.<br />Product preview.</p>
+            <p>Review drafts for hardware teams: ECOs, test runs and recurring issues. Your engineer signs off.</p>
           </div>
           <nav aria-label="Product">
             <h2>Hardware tools</h2>
@@ -18,7 +18,7 @@ export function SiteFooter() {
             <Link href="/review#change-review">Engineering changes</Link>
             <Link href="/review#issue-disposition">Issue disposition</Link>
             <Link href="/evaluation">Evaluations</Link>
-            <Link href="/#access">Availability</Link>
+            <Link href="/#access">Early access</Link>
           </nav>
           <nav aria-label="Engineering resources">
             <h2>Resources</h2>
@@ -29,15 +29,18 @@ export function SiteFooter() {
           <nav aria-label="Company">
             <h2>Company</h2>
             <Link href="/about">About</Link>
+            <Link href="/about#team">Team</Link>
             <Link href="/about#data-handling">Data handling</Link>
             <Link href="/#faq">FAQ</Link>
-            <a href="https://github.com/xpectraflow" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={13} aria-hidden /></a>
-            <a href="mailto:arush@xpectraflow.com?subject=Xpectra%20business%20inquiry">arush@xpectraflow.com <ArrowUpRight size={13} aria-hidden /></a>
-            <span>Business inquiries only. No technical files.</span>
+            <a href="mailto:arush@xpectraflow.com?subject=Xpectra">arush@xpectraflow.com <ArrowUpRight size={13} aria-hidden /></a>
           </nav>
         </div>
         <div className="footer-bottom">
-          <small>© 2026 Spandra Labs Private Limited</small>
+          <small>© 2026 Spandra Labs Private Limited · Xpectra</small>
+          <nav aria-label="Legal">
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </nav>
           <small>India · Building for US civilian commercial teams</small>
         </div>
       </div>

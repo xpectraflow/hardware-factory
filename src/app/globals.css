@@ -12,6 +12,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 html:has(dialog[open]) { overflow: hidden; }
+@media (max-width: 980px) { html:has(.nav-backdrop) { overflow: hidden; } }
 body {
   margin: 0;
   background: var(--canvas);
@@ -35,7 +36,7 @@ svg { flex: 0 0 auto; }
 .skip-link:focus { transform: translateY(0); }
 .section { padding-block: clamp(74px, 8vw, 114px); }
 .eyebrow {
-  font: 500 11px/1.45 var(--mono);
+  font: 500 12px/1.45 var(--mono);
   color: var(--accent);
   letter-spacing: .115em;
   text-transform: uppercase;
@@ -88,25 +89,41 @@ svg { flex: 0 0 auto; }
 .wordmark img { display: block; filter: contrast(1.12); mix-blend-mode: lighten; }
 .main-nav, .nav-actions { display: flex; align-items: center; }
 .main-nav { gap: clamp(18px, 2vw, 28px); margin-left: auto; }
-.main-nav a, .github { display: flex; align-items: center; min-height: 44px; color: #b7b8bb; white-space: nowrap; font-size: 14px; font-weight: 460; letter-spacing: -.01em; transition: color .18s; }
-.main-nav a[aria-current], .main-nav a:hover, .github:hover, .site-footer nav a:hover { color: white; }
+.main-nav a { display: flex; align-items: center; min-height: 44px; color: #b7b8bb; white-space: nowrap; font-size: 14px; font-weight: 460; letter-spacing: -.01em; transition: color .18s; }
+.main-nav a[aria-current], .main-nav a:hover, .site-footer nav a:hover { color: white; }
 .nav-actions { gap: 18px; }
-.github { width: 28px; justify-content: center; }
 .btn.nav-button { min-height: 38px; font-size: 14px; gap: 9px; padding-inline: 17px; }
 .menu-toggle { display: none; }
 .site-footer { border-top: 1px solid var(--line); padding-top: 65px; background: #050606; }
 .footer-columns { display: grid; grid-template-columns: 1.55fr 1fr 1.18fr 1.1fr; gap: clamp(22px, 3vw, 52px); color: var(--muted); padding-bottom: 58px; font-size: 14px; }
 .footer-columns .wordmark { color: var(--ink); }
 .footer-columns p { margin-top: 16px; max-width: 295px; line-height: 1.6; }
-.footer-columns nav { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.footer-columns h2 { font-size: 14px; font-weight: 550; color: var(--ink); margin-bottom: 5px; }
-.footer-columns nav a { line-height: 1.45; display: inline-flex; align-items: center; gap: 4px; }
+.footer-columns nav { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.footer-columns h2 { font-size: 14px; font-weight: 550; color: var(--ink); margin-bottom: 8px; }
+.footer-columns nav a { line-height: 1.45; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
 .footer-columns nav span { font-size: 13px; line-height: 1.6; max-width: 235px; }
-.footer-bottom { display: flex; gap: 10px; justify-content: space-between; border-top: 1px solid var(--line); padding-block: 24px; color: var(--muted); }
+.footer-bottom { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-block: 18px; color: var(--muted); }
 .footer-bottom small { font-size: 12px; }
+.footer-bottom nav { display: flex; gap: 18px; }
+.footer-bottom nav a { display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; }
+.footer-bottom nav a:hover { color: var(--ink); }
+
+/* Navigation feedback: appears only when a route takes longer than ~120 ms. */
+.nav-progress { position: fixed; z-index: 40; inset: 0 0 auto; height: 2px; background: var(--accent); box-shadow: 0 0 10px #ff793f99; transform-origin: 0 50%; transform: scaleX(0); opacity: 0; pointer-events: none; }
+.nav-progress[data-state="loading"] { opacity: 1; transform: scaleX(.82); transition: transform 6s cubic-bezier(.05,.75,.15,1), opacity .12s; }
+.nav-progress[data-state="done"] { opacity: 0; transform: scaleX(1); transition: transform .18s ease-out, opacity .28s .12s; }
+
+/* Expanding sections fade in. User-toggled disclosures also animate their height where supported. */
+details[open] > :not(summary) { animation: reveal .26s cubic-bezier(.2,.75,.25,1); }
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  .disclosure::details-content { block-size: 0; overflow-y: clip; transition: block-size .26s cubic-bezier(.2,.75,.25,1), content-visibility .26s allow-discrete; }
+  .disclosure[open]::details-content { block-size: auto; }
+}
+.nav-backdrop { display: none; }
 
 @media (max-width: 1000px) {
-  .github { display: none; }
   .footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 42px; }
 }
 @media (max-width: 980px) {
@@ -126,11 +143,20 @@ svg { flex: 0 0 auto; }
     padding: 8px var(--edge) 22px;
     box-shadow: 0 24px 40px #0006;
   }
-  .main-nav.is-open { display: block; max-height: calc(100dvh - 65px); overflow-y: auto; overscroll-behavior: contain; }
+  .main-nav.is-open { display: block; max-height: calc(100dvh - 65px); overflow-y: auto; overscroll-behavior: contain; animation: menu-in .22s cubic-bezier(.2,.75,.25,1); }
+  /* Links fade without moving, so focusing or scrolling one mid-animation lands where it ends up. */
+  .main-nav.is-open a { animation: fade-in .3s cubic-bezier(.2,.75,.25,1) both; }
+  .main-nav.is-open a:nth-child(2) { animation-delay: .02s; }
+  .main-nav.is-open a:nth-child(3) { animation-delay: .04s; }
+  .main-nav.is-open a:nth-child(4) { animation-delay: .06s; }
+  .main-nav.is-open a:nth-child(5) { animation-delay: .08s; }
+  .nav-backdrop { display: block; position: fixed; z-index: 9; inset: 64px 0 0; background: rgb(3 4 5 / .62); backdrop-filter: blur(3px); animation: fade-in .2s ease-out; }
   .main-nav a { min-height: 52px; font-size: 16px; color: var(--ink); }
   .main-nav a + a { border-top: 1px solid var(--line); }
   .footer-columns { grid-template-columns: 1fr 1fr; }
 }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes fade-in { from { opacity: 0; } }
 @media (max-width: 620px) {
   :root { --edge: 22px; }
   .btn { min-height: 46px; font-size: 14px; padding-inline: 17px; gap: 9px; }
@@ -138,12 +164,13 @@ svg { flex: 0 0 auto; }
   .wordmark span { width: 25px; height: 26px; }
   .wordmark img { width: 50px; height: 50px; }
   .btn.nav-button { font-size: 13px; padding-inline: 13px; min-height: 35px; gap: 5px; }
-  .eyebrow { font-size: 10px; margin-bottom: 15px; }
+  .eyebrow { font-size: 12px; margin-bottom: 15px; }
   .section { padding-block: 62px; }
   .footer-columns { gap: 36px 22px; font-size: 13px; }
   .footer-columns > div, .footer-columns nav:last-child { grid-column: 1 / -1; }
   .footer-columns p, .footer-columns nav span { max-width: none; }
-  .footer-bottom { flex-direction: column; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer-columns nav a { min-height: 40px; }
 }
 @media (max-width: 360px) {
   :root { --edge: 16px; }

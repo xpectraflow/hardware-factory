@@ -60,18 +60,28 @@ const testMeasurements = {
   zeroOffsetKpa: 0,
 };
 
-export function compareTestRuns(currentKpaPerVolt: 10 | 20 | null) {
-  const baselineKpa = testMeasurements.baselineVolts * testMeasurements.baselineKpaPerVolt + testMeasurements.zeroOffsetKpa;
+/** CAL-A applies to RUN-41. CAL-B is a recalibration of the same sensor (+5% sensitivity). */
+export const calibrations = { same: 10, revised: 10.5 } as const;
+
+const round1 = (value: number) => Math.round(value * 10) / 10;
+/** One decimal place, matching the 0.1 V resolution of the supplied mean voltages. */
+export const kpa = (value: number) => value.toFixed(1);
+export const kpaPerVolt = (value: number) => value.toFixed(1);
+
+export function compareTestRuns(currentKpaPerVolt: number | null) {
+  const baselineKpa = round1(testMeasurements.baselineVolts * testMeasurements.baselineKpaPerVolt + testMeasurements.zeroOffsetKpa);
   if (currentKpaPerVolt === null) {
     return { baselineKpa, currentKpa: null, deltaKpa: null, percentChange: null };
   }
-  const currentKpa = testMeasurements.currentVolts * currentKpaPerVolt + testMeasurements.zeroOffsetKpa;
-  const deltaKpa = currentKpa - baselineKpa;
-  return { baselineKpa, currentKpa, deltaKpa, percentChange: deltaKpa / baselineKpa * 100 };
+  const currentKpa = round1(testMeasurements.currentVolts * currentKpaPerVolt + testMeasurements.zeroOffsetKpa);
+  const deltaKpa = round1(currentKpa - baselineKpa);
+  return { baselineKpa, currentKpa, deltaKpa, percentChange: round1(deltaKpa / baselineKpa * 100) };
 }
 
-const sameCalibration = compareTestRuns(10);
-const revisedCalibration = compareTestRuns(20);
+const sameCalibration = compareTestRuns(calibrations.same);
+const revisedCalibration = compareTestRuns(calibrations.revised);
+const deltaText = (comparison: ReturnType<typeof compareTestRuns>) =>
+  `+${kpa(comparison.deltaKpa!)} kPa (+${comparison.percentChange!.toFixed(1)}%)`;
 
 export const testRunScenarios: ReviewScenario[] = [
   {
@@ -80,7 +90,7 @@ export const testRunScenarios: ReviewScenario[] = [
     fact: "No calibration applicability record is supplied for sensor PS-17 in RUN-42. The record for RUN-41 does not establish the mapping for RUN-42.",
     status: "Calibration missing",
     title: "RUN-42 pressure remains unresolved.",
-    explanation: "RUN-41 converts to 20 kPa under CAL-A. RUN-42 records 2.2 V, but its applicable conversion is unknown. Leave its pressure and the pressure difference unresolved.",
+    explanation: "RUN-41 converts to 20.0 kPa under CAL-A. RUN-42 records 2.2 V, but its applicable conversion is unknown. Leave its pressure and the pressure difference unresolved.",
     nextStep: "Obtain the calibration assigned to sensor PS-17 for RUN-42, including its scale, offset and valid range. Then calculate the pressure comparison. No acceptance criterion or root-cause evidence is supplied.",
     owner: "Test owner",
     tone: "open",
@@ -89,10 +99,10 @@ export const testRunScenarios: ReviewScenario[] = [
   {
     id: "same",
     label: "Same calibration",
-    fact: "The applicability record assigns CAL-A to sensor PS-17 for RUN-42. Pressure = voltage × 10 kPa/V + 0 kPa, valid from 0 to 5 V.",
+    fact: "The applicability record assigns CAL-A to sensor PS-17 for RUN-42. Pressure = voltage × 10.0 kPa/V + 0 kPa, valid from 0 to 5 V.",
     status: "Comparison available",
-    title: `Pressure change is +${sameCalibration.deltaKpa} kPa (+${sameCalibration.percentChange}%).`,
-    explanation: `CAL-A applies to both runs. RUN-41 converts from 2.0 V to ${sameCalibration.baselineKpa} kPa. RUN-42 converts from 2.2 V to ${sameCalibration.currentKpa} kPa. The recorded hardware, firmware and test conditions match.`,
+    title: `Pressure change is ${deltaText(sameCalibration)}.`,
+    explanation: `CAL-A applies to both runs. RUN-41 converts from 2.0 V to ${kpa(sameCalibration.baselineKpa)} kPa. RUN-42 converts from 2.2 V to ${kpa(sameCalibration.currentKpa!)} kPa. The recorded hardware, firmware and test conditions match.`,
     nextStep: "Include both run records and CAL-A in the comparison report. Ask the test owner to interpret the observed difference against the test objectives. No acceptance criterion or root-cause evidence is supplied.",
     owner: "Test owner",
     tone: "review",
@@ -101,10 +111,10 @@ export const testRunScenarios: ReviewScenario[] = [
   {
     id: "revised",
     label: "Revised calibration",
-    fact: "The applicability record assigns revised CAL-B to sensor PS-17 for RUN-42. Pressure = voltage × 20 kPa/V + 0 kPa, valid from 0 to 5 V.",
+    fact: `The applicability record assigns revised CAL-B to sensor PS-17 for RUN-42 after recalibration. Pressure = voltage × ${kpaPerVolt(calibrations.revised)} kPa/V + 0 kPa, valid from 0 to 5 V.`,
     status: "Calibration changed",
-    title: `Pressure change is +${revisedCalibration.deltaKpa} kPa (+${revisedCalibration.percentChange}%).`,
-    explanation: `RUN-41 uses CAL-A and converts from 2.0 V to ${revisedCalibration.baselineKpa} kPa. RUN-42 uses CAL-B and converts from 2.2 V to ${revisedCalibration.currentKpa} kPa. The report must preserve this calibration change.`,
+    title: `Pressure change is ${deltaText(revisedCalibration)}.`,
+    explanation: `RUN-41 uses CAL-A and converts from 2.0 V to ${kpa(revisedCalibration.baselineKpa)} kPa. RUN-42 uses CAL-B and converts from 2.2 V to ${kpa(revisedCalibration.currentKpa!)} kPa. Using CAL-A for both runs would understate the change as +2.0 kPa. The report must preserve this calibration change.`,
     nextStep: "Record CAL-A for RUN-41 and CAL-B for RUN-42 alongside the calculated difference. Ask the test owner to assess its meaning. The supplied records establish neither pass/fail nor the physical cause of the difference.",
     owner: "Test owner",
     tone: "open",
@@ -118,7 +128,7 @@ export function testRunRecords(scenario: ReviewScenario): ReviewRecord[] {
     { id: "RUN-42", label: "Comparison run · channel P1", body: "The supplied mean signal voltage is 2.2 V on sensor PS-17. The run records link to CONFIG-41-42, CONDITIONS-41-42 and RUN-42-CAL." },
     { id: "CONFIG-41-42", label: "Matched configuration · both runs", body: "Both runs use pressure sensor serial PS-17, hardware revision C, firmware 1.3 and fixture FX-2. No other configuration changes are declared." },
     { id: "CONDITIONS-41-42", label: "Matched test conditions · both runs", body: "Both supplied records specify a 50 N applied load, ambient temperature 23 °C, 100 Hz sampling and the same 10-second averaging window. Raw time series and measurement uncertainty are outside this example." },
-    { id: "CAL-A", label: "Baseline calibration · sensor PS-17", body: "CAL-A is explicitly assigned to sensor PS-17 for RUN-41. Pressure = voltage × 10 kPa/V + 0 kPa, valid from 0 to 5 V. The 2.0 V mean therefore converts to 20 kPa." },
+    { id: "CAL-A", label: "Baseline calibration · sensor PS-17", body: "CAL-A is explicitly assigned to sensor PS-17 for RUN-41. Pressure = voltage × 10.0 kPa/V + 0 kPa, valid from 0 to 5 V. The 2.0 V mean therefore converts to 20.0 kPa." },
     { id: "RUN-42-CAL", label: "Calibration applicability · RUN-42", body: scenario.fact },
     { id: "SCOPE-41-42", label: "Interpretation limits", body: "The task compares supplied mean values using the assigned linear calibrations. No pass/fail threshold, acceptance criterion, statistical significance assessment or evidence establishing a physical root cause is supplied." },
   ];
@@ -355,7 +365,7 @@ export function reviewMarkdown(kind: ReviewKind, scenario: ReviewScenario) {
   return [
     `# ${example.markdownTitle}`,
     "",
-    "Illustrative expected output · Xpectra product preview · Example version 1.1",
+    "Illustrative expected output · Xpectra product preview · Example version 1.2",
     "",
     "This is a predefined development example. No live model was run. It does not establish customer results, a model benchmark or product conformity.",
     example.provenance,
@@ -400,5 +410,47 @@ export function reviewMarkdown(kind: ReviewKind, scenario: ReviewScenario) {
     "",
     "Reopen this draft if the applicable configuration, requirement or evidence changes. No release authorization is provided.",
     "",
+  ].join("\n");
+}
+
+const promptTasks: Record<ReviewKind, string> = {
+  test: "Compare RUN-41 and RUN-42 on channel P1. Convert each mean voltage to pressure using only the calibration explicitly assigned to that run and sensor. Report both pressures and the difference in kPa and percent, to one decimal place. If a run's calibration is not supplied, leave its pressure and the difference unresolved.",
+  change: "ECO-17 moves countertop appliance A from build B16 to B17. Decide whether the earlier T3 connector-seating result and the T8 display-formatting result can be reused for B17. Check the supplier notice, part identity, receiving record and test plan.",
+  issue: "ISSUE-58 reports a 1.4 mm decorative-label offset on build B17. Decide whether the earlier approved disposition, DECISION-41, applies. Use only the specification that applies to B17.",
+};
+
+/** A self-contained prompt for the visitor's own assistant. It never contains the expected finding. */
+export function reviewPrompt(kind: ReviewKind, scenario: ReviewScenario) {
+  const example = reviewExamples[kind];
+  return [
+    `# ${example.markdownTitle}`,
+    "",
+    "You are drafting an engineering review for a hardware team. A human reviewer makes every decision.",
+    "",
+    "## Task",
+    "",
+    promptTasks[kind],
+    "",
+    "## Rules",
+    "",
+    "- Use only the records below. Cite the record ID for every factual claim.",
+    "- Keep unknowns unknown. Do not guess a calibration, lot, revision or limit.",
+    "- Separate what the records show from what still needs checking.",
+    "- Do not approve, close or release anything.",
+    "",
+    "## Output",
+    "",
+    "1. Status and a one-sentence finding.",
+    "2. Explanation with record IDs.",
+    "3. Proposed next check and its owner.",
+    "4. Evidence that is unchanged by this review.",
+    "5. Open questions.",
+    "",
+    "## Records (fictional, except the cited public supplier notice)",
+    "",
+    ...example.records(scenario).flatMap(record => [
+      `### ${record.id} · ${record.label}`, "", record.body,
+      ...(record.href ? [`Public source: ${record.href}`] : []), "",
+    ]),
   ].join("\n");
 }

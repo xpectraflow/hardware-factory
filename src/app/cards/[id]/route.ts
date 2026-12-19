@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { blog, home, example, review, evaluation, about } from "@/lib/site";
+import { blog, home, example, review, evaluation, about, privacy, terms } from "@/lib/site";
 import { posts } from "@/lib/posts";
 import { Card } from "./card";
 
@@ -11,7 +11,9 @@ const cards = [
   { id: "example", title: example.title, label: "S2 sensor review" },
   { id: "review", title: review.title, label: "Interactive product examples" },
   { id: "evaluation", title: evaluation.title, label: "Evaluation method" },
-  { id: "about", title: about.title, label: "Company and approach" },
+  { id: "about", title: about.title, label: "Company and team" },
+  { id: "privacy", title: privacy.title, label: "Legal" },
+  { id: "terms", title: terms.title, label: "Legal" },
   ...posts.map(post => ({ id: post.slug, title: post.title, label: post.category })),
 ];
 

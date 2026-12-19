@@ -1,0 +1,15 @@
+.page { padding-block: 32px 92px; }
+.crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 13px; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 36px; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs > span:last-child { color: #d2d4d5; }
+.header { max-width: 760px; padding-block: 52px 36px; border-bottom: 1px solid var(--line); }
+.header h1 { font-size: clamp(40px, 4.6vw, 64px); font-weight: 540; letter-spacing: -.05em; line-height: 1.06; }
+.header p { margin-top: 18px; color: var(--muted); font: 13px/1.6 var(--mono); }
+.body { max-width: 760px; }
+.body section { padding-block: 26px; border-bottom: 1px solid var(--line); }
+.body h2 { font-size: 21px; font-weight: 550; letter-spacing: -.03em; }
+.body p { margin-top: 10px; color: #b8babd; font-size: 16px; line-height: 1.7; }
+.body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.body a:hover { color: var(--accent); }
+.note { margin-top: 26px; color: var(--muted); font-size: 14px; line-height: 1.6; }

@@ -18,37 +18,38 @@ async function enableClipboard(page: Page, browserName: string) {
 
 test("the homepage preview checks calibration and preserves the test setup", async ({ page }) => {
   await page.goto("/");
-  const preview = page.getByRole("article", { name: "Compare test runs", exact: true });
+  const preview = page.getByRole("article", { name: "What changed between these runs?", exact: true });
   await expect(preview.getByRole("radio")).toHaveCount(3);
   for (const [scenario, finding, reading] of [
     ["Calibration missing", "Calibration needed", "Unknown"],
-    ["Same calibration", "+2 kPa +10%", "22 kPa"],
-    ["Revised calibration", "+24 kPa +120%", "44 kPa"],
+    ["Same calibration", "+2.0 kPa +10.0%", "22.0 kPa"],
+    ["Revised calibration", "+3.1 kPa +15.5%", "23.1 kPa"],
   ]) {
     const choice = preview.getByRole("radio", { name: scenario, exact: true });
     await choice.press("Space");
     await expect(choice).toBeChecked();
     await expect(preview.getByRole("heading", { name: finding, exact: true })).toBeVisible();
-    await expect(preview.getByRole("definition").first()).toHaveText("20 kPa");
+    await expect(preview.getByRole("definition").first()).toHaveText("20.0 kPa");
     await expect(preview.getByRole("definition").nth(1)).toHaveText(reading);
     for (const setup of ["PS-17", "HW C", "FW 1.3", "FX-2", "Same test conditions"]) {
       await expect(preview.getByText(setup, { exact: true })).toBeVisible();
     }
     await expect(preview).toContainText("Test-owner review pending");
   }
-  await expect(preview.getByText("Calibration changed: 10 → 20 kPa/V.", { exact: true })).toBeVisible();
+  await expect(preview.getByText("Calibration changed: 10.0 → 10.5 kPa/V.", { exact: true })).toBeVisible();
   await preview.getByRole("radio", { name: "Revised calibration", exact: true }).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(preview.getByRole("radio", { name: "Same calibration", exact: true })).toBeChecked();
-  await expect(preview.getByRole("heading", { name: "+2 kPa +10%", exact: true })).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "+2.0 kPa +10.0%", exact: true })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(preview.getByRole("radio", { name: "Calibration missing", exact: true })).toBeChecked();
   await expect(preview.getByRole("heading", { name: "Calibration needed", exact: true })).toBeVisible();
   await expect(preview.getByRole("definition").nth(1)).toHaveText("Unknown");
-  await expect(preview).not.toContainText("+10%");
-  await expect(preview).not.toContainText("+120%");
+  await expect(preview).not.toContainText("+10.0%");
+  await expect(preview).not.toContainText("+15.5%");
   await expect(preview.getByRole("link", { name: "Inspect records" })).toHaveAttribute("href", "/review#test-comparison");
-  await expect(page.getByText("Predefined example · No live model run", { exact: true })).toBeVisible();
+  await expect(preview.getByText("Example", { exact: true })).toBeVisible();
+  await expect(page.locator(".nav-progress")).toHaveAttribute("data-state", "idle");
 });
 
 test("workflow selection shows the records, draft and human decision for each job", async ({ page }) => {
@@ -72,7 +73,7 @@ test("workflow selection shows the records, draft and human decision for each jo
   await workflows.getByText("Scope notes", { exact: true }).press("Enter");
   await expect(workflows.getByText("T8: simulation evidence remains a reuse candidate.", { exact: true })).toBeVisible();
   await expect(workflows.getByRole("link", { name: "Inspect the change review" })).toHaveAttribute("href", "/review#change-review");
-  await expect(workflows).toContainText("Planned workflows");
+  await expect(workflows).toContainText("Coming next");
   await expect(workflows.getByRole("button", { name: /copy/i })).toHaveCount(0);
 });
 
@@ -92,7 +93,7 @@ test("evaluation cases distinguish a changed limit, equivalent units and missing
     await expect(evaluation).toContainText("Incorrect");
   }
   await expect(evaluation).toContainText("No published results yet.");
-  await expect(evaluation).toContainText("No live model");
+  await expect(evaluation).toContainText("Expected vs incorrect answer, per case");
   await expect(evaluation.getByRole("link", { name: "Evaluation method", exact: true })).toHaveAttribute("href", "/evaluation");
 });
 

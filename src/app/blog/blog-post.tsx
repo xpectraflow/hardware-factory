@@ -4,13 +4,13 @@ import { StructuredData, breadcrumbs } from "@/components/structured-data";
 import { CopyButton } from "@/components/copy-button";
 import { Cover } from "@/components/guides";
 import { posts, displayDate, type Article } from "@/lib/posts";
-import { absolute, blog, organization } from "@/lib/site";
+import { absolute, blog, founder, founderPerson, organization } from "@/lib/site";
 import styles from "./article.module.css";
 
 export function BlogPost({ post }: { post: Article }) {
   const other = posts.find(item => item.slug !== post.slug);
   const url = absolute(post.path);
-  const author = { "@id": organization["@id"] };
+  const publisher = { "@id": organization["@id"] };
   return (
     <main id="main-content" className={`shell ${styles.page}`}>
       <StructuredData nodes={[
@@ -22,7 +22,7 @@ export function BlogPost({ post }: { post: Article }) {
           description: post.description,
           datePublished: post.date,
           inLanguage: "en-US",
-          author, publisher: author,
+          author: founderPerson, publisher,
           articleSection: post.category,
           isPartOf: { "@type": "Blog", url: absolute(blog.path), name: "Xpectra engineering blog" },
           isAccessibleForFree: true,
@@ -41,7 +41,7 @@ export function BlogPost({ post }: { post: Article }) {
           <div>
             <p className="eyebrow">{post.category}</p>
             <h1>{post.title}</h1>
-            <p className={styles.byline}>By <Link href="/about">Xpectra</Link> · <time dateTime={post.date}>{displayDate(post.date)}</time></p>
+            <p className={styles.byline}>By <Link href="/about#team">{founder.name}</Link>, {founder.jobTitle} · <time dateTime={post.date}>{displayDate(post.date)}</time></p>
           </div>
           <figure>
             <Cover post={post} />
